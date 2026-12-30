@@ -1,9 +1,11 @@
-# Go Sentinel Pest website
+# Sentinel Pest Control website
 
 Static site: no build step. Open `index.html`, or upload the folder to any static host.
 
-- `config.js`: phone, email, service area, license, reviews and the form URL. Empty fields stay hidden.
+- `config.js`: form URL, booking and portal links, reviews. The phone number and email are also written in the HTML.
 - `app.js`: pest list, house picker and quote form
 - `styles.css`: design
 
-Before launch, set `phone` and `formEndpoint` in `config.js`. Until `formEndpoint` is set, the form tells visitors their request was not sent.
+- `privacy.html`: privacy page
+
+Before launch, set `formEndpoint` in `config.js`. Until then the form opens a ready-written email instead of sending. If this site replaces the current one, also set direct `bookingUrl` and `portalUrl` links.
