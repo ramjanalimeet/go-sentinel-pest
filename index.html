@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Go Sentinel Pest | Pest control for homes and businesses</title>
+<meta name="description" content="Tell Go Sentinel Pest what you saw and where. Get help with ants, cockroaches, mice, termites, bed bugs, wasps, mosquitoes and spiders.">
+<link rel="canonical" href="https://gosentinelpest.com/">
+<meta property="og:title" content="Go Sentinel Pest">
+<meta property="og:description" content="Found a pest? Show us where you saw it and request a quote.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gosentinelpest.com/">
+<meta name="theme-color" content="#0b4650">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="band">
+  <a class="logo" href="#top"><img src="assets/icon.svg" alt="" width="38" height="38">Go Sentinel Pest</a>
+  <nav aria-label="Main"><a href="#pests">Pests</a><a href="#how">How it works</a><a href="#faq">Questions</a></nav>
+  <a class="btn line call" data-call hidden></a>
+  <a class="btn" href="#quote">Get a quote</a>
+</header>
+
+<main id="main">
+<section class="hero band" id="top">
+  <div class="pitch">
+    <h1>Found a pest? Tap where you saw it.</h1>
+    <p class="lead">Pick a spot on the house to see what to look for and what to do right now. Then send it to us for a quote.</p>
+    <div class="finding" id="finding" aria-live="polite">
+      <h2 id="f-name"></h2>
+      <dl><dt>Signs</dt><dd id="f-signs"></dd><dt>Right now</dt><dd id="f-now"></dd></dl>
+      <div class="row"><a class="btn big" id="f-cta" href="#quote"></a><a class="btn big ghost call" data-call hidden></a></div>
+    </div>
+  </div>
+  <div class="house" id="house">
+    <svg viewBox="0 0 640 600" aria-hidden="true">
+      <defs>
+        <linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#f4a48c"/><stop offset="1" stop-color="#e98468"/></linearGradient>
+        <linearGradient id="w" x1="0" x2="1" y1="1" y2="0"><stop stop-color="#fff3d9"/><stop offset="1" stop-color="#ffe3b0"/></linearGradient>
+      </defs>
+      <circle cx="520" cy="105" r="62" fill="url(#g)"/>
+      <path d="M-1400 420H0q90-90 190-50t210-40 240 50q200 60 1400 0v150H-1400z" fill="#15606a"/>
+      <path d="M-1400 470H0q110-60 230-20t220-20 190 20q200 30 1400 0v90H-1400z" fill="#0f535d"/>
+      <!-- tree -->
+      <path d="M58 505V390h14v115z" fill="#6b3b2c"/><path d="M65 260c42 0 62 40 52 72 22 34-4 82-52 82S-10 366 13 332c-10-32 10-72 52-72z" fill="#2f8a6b"/><path d="M65 260c42 0 62 40 52 72 22 34-4 82-52 82 34-40 32-110 0-154z" fill="#45a581"/>
+      <!-- ground -->
+      <path d="M-1400 500h3400v100h-3400z" fill="#7a4433"/><path d="M-1400 500h3400v14h-3400z" fill="#45a581"/>
+      <path d="M40 572h60M560 545h44M590 578h36M470 580h40" stroke="#965a45" stroke-width="7" stroke-linecap="round"/>
+      <!-- crawl space -->
+      <path d="M142 500h356v50H142z" fill="#3a221c"/><path d="M190 500v50M270 500v50M370 500v50M450 500v50" stroke="#a96b50" stroke-width="12"/>
+      <!-- walls -->
+      <path d="M126 232h388v270H126z" fill="#fff"/><path d="M490 232h24v270h-24z" fill="#cfe0df"/>
+      <path d="M142 246h170v114H142z" fill="#8fcac6"/><path d="M328 246h170v114H328z" fill="#d5eeea"/>
+      <path d="M142 376h170v114H142z" fill="#f3b9a4"/><path d="M328 376h170v114H328z" fill="#ffe3b0"/>
+      <!-- chimney + roof -->
+      <path d="M410 82h44v90h-44z" fill="#a92c18"/><path d="M404 72h56v16h-56z" fill="#fff"/>
+      <path d="M320 58 566 244H74z" fill="#d63a1f"/><path d="M320 58 566 244h-46L320 92z" fill="#a92c18"/>
+      <path d="M320 104 486 230H154z" fill="#5a3226"/><path d="M320 104v126M237 167v63M403 167v63" stroke="#7a4838" stroke-width="8"/>
+      <path d="M176 206h40v24h-40zM424 206h36v24h-36z" fill="#d9a06f"/><path d="M194 206h5v24h-5zM440 206h5v24h-5z" fill="#fff3d9"/>
+      <!-- bedroom -->
+      <path d="M156 262h42v36h-42z" fill="url(#w)" stroke="#fff" stroke-width="5"/><path d="M208 334h96v18h-96z" fill="#0b4650"/><path d="M208 318h96v20h-96z" fill="#fff"/><path d="M236 318h68v26h-68z" fill="#d63a1f"/><path d="M300 296h8v64h-8zM208 350h7v10h-7z" fill="#6b3b2c"/><rect x="212" y="309" width="26" height="13" rx="6" fill="#fff3d9"/>
+      <!-- bathroom -->
+      <path d="M344 326h84c0 22-10 28-22 28h-40c-14 0-22-10-22-28z" fill="#fff"/><path d="M340 320h92v8h-92z" fill="#b9d8d5"/><path d="M352 320v-22h18v7" fill="none" stroke="#0b4650" stroke-width="5"/><rect x="450" y="258" width="30" height="38" rx="15" fill="#fff" stroke="#0b4650" stroke-width="3"/><path d="M446 324h38v8h-38zM461 332h8v28h-8z" fill="#fff"/>
+      <!-- living -->
+      <rect x="172" y="452" width="104" height="30" rx="8" fill="#0b4650"/><rect x="180" y="432" width="88" height="34" rx="9" fill="#15606a"/><path d="M178 480h6v10h-6zM264 480h6v10h-6zM294 420h4v70h-4z" fill="#3a221c"/><path d="M284 398h24l6 24h-36z" fill="#fff3d9"/><path d="M156 388h48v30h-48z" fill="#fff"/><path d="m160 414 14-15 9 8 7-6 10 13z" fill="#45a581"/>
+      <!-- kitchen -->
+      <path d="M340 450h98v40h-98z" fill="#fff"/><path d="M336 443h106v8H336z" fill="#6b3b2c"/><path d="M372 451v39M406 451v39" stroke="#cfe0df" stroke-width="3"/><path d="M340 386h66v26h-66z" fill="#fff"/><path d="M373 386v26" stroke="#cfe0df" stroke-width="3"/><rect x="448" y="400" width="42" height="90" rx="5" fill="#8fcac6"/><path d="M448 430h42" stroke="#0b4650" stroke-width="3"/><path d="M455 410v12M455 438v18" stroke="#0b4650" stroke-width="4"/><path d="M414 443v-14h20v14z" fill="#d63a1f"/>
+      <!-- wasp nest -->
+      <path d="M548 240c18 0 24 14 18 26s-10 20-18 20-14-8-18-20 0-26 18-26z" fill="#d9a06f"/><path d="M530 256h37M533 268h32" stroke="#9c6538" stroke-width="3"/><circle cx="549" cy="277" r="4" fill="#3a221c"/>
+      <!-- standing water -->
+      <path d="M20 494h52l-6 22H26z" fill="#d63a1f"/><ellipse cx="46" cy="494" rx="26" ry="6" fill="#8fcac6"/>
+    </svg>
+  </div>
+</section>
+
+<section class="band pests" id="pests">
+  <h2>Know what you're dealing with</h2>
+  <p class="lead">Not sure? Choose the closest match, or tell us what you saw and we'll work it out with you.</p>
+  <ul id="grid"></ul>
+</section>
+
+<section class="band how" id="how">
+  <h2>From first sighting to a plan</h2>
+  <ol>
+    <li><h3>Tell us what you saw</h3><p>Name the pest, or just describe it. Your ZIP code and a phone number are enough to start.</p></li>
+    <li><h3>We talk it through</h3><p>We ask where, when and how often, so we understand the problem before anyone visits.</p></li>
+    <li><h3>You decide on the quote</h3><p>You see what is proposed and what it costs before you agree to any work.</p></li>
+  </ol>
+</section>
+
+<section class="band reviews" id="reviews" hidden><h2>What customers say</h2><div id="rev"></div></section>
+
+<section class="band prep" id="prep">
+  <div><h2>While you wait, don't make it worse</h2><p>A few common reactions spread the problem or hide the evidence.</p></div>
+  <div><h3>Do</h3><ul><li>Take a clear photo, with a coin for scale</li><li>Note the room and the time of day</li><li>Seal food and take the trash out</li><li>Keep children and pets away from the area</li></ul></div>
+  <div><h3>Don't</h3><ul><li>Set off foggers, which can scatter insects</li><li>Sweep or vacuum dry rodent droppings</li><li>Carry bedding from room to room</li><li>Block or knock down a wasp nest</li></ul></div>
+</section>
+
+<section class="band faq" id="faq">
+  <h2>Questions people ask first</h2>
+  <div>
+    <details open><summary>I only saw one. Is that a problem?</summary><p>It depends on the pest. One ant or spider may be a stray. One cockroach or mouse seen in daylight often means more are hidden, so it's worth asking.</p></details>
+    <details><summary>I don't know what the pest is. Can I still ask?</summary><p>Yes. Choose "Not sure" in the form and describe the size, the color and where you found it.</p></details>
+    <details><summary>What about my children and pets?</summary><p>Mention them in the form, including fish and birds. Ask which products would be used and how long to stay out of treated rooms.</p></details>
+    <details><summary>Do you help renters and businesses?</summary><p>Send us a request either way and tell us about the property. If you rent, tell your landlord too, because they may be responsible for pest control.</p></details>
+    <details><summary>Someone was stung and feels unwell. What now?</summary><p>If there is trouble breathing, swelling of the face or throat, or dizziness, call 911 immediately. Deal with the nest later.</p></details>
+  </div>
+</section>
+
+<section class="band quote" id="quote">
+  <div>
+    <h2>Tell us what you saw</h2>
+    <p class="lead">It takes about a minute. We'll use your details only to reply to this request.</p>
+    <a class="btn big light call" data-call hidden></a>
+    <ul class="facts" id="facts"></ul>
+  </div>
+  <form id="form">
+    <label for="pest">What did you see?<select id="pest" name="pest"></select></label>
+    <div class="two">
+      <label for="name">Your name<input id="name" name="name" autocomplete="name" required></label>
+      <label for="zip">ZIP code<input id="zip" name="zip" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}" maxlength="5" title="5-digit ZIP code" required></label>
+    </div>
+    <label for="phone">Phone number<input id="phone" name="phone" type="tel" autocomplete="tel" pattern="[0-9+()\-. ]{10,}" title="Phone number with area code" required></label>
+    <label for="notes">Anything else? (optional)<textarea id="notes" name="notes" rows="3" placeholder="Where and when you saw it, pets, type of property"></textarea></label>
+    <input class="trap" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button class="btn big">Request my quote</button>
+    <p id="status" role="status"></p>
+  </form>
+</section>
+</main>
+
+<footer class="band"><a class="logo" href="#top"><img src="assets/icon.svg" alt="" width="38" height="38">Go Sentinel Pest</a><p id="foot"></p><p>&copy; <span id="yr"></span> Go Sentinel Pest</p></footer>
+<div class="bar"><a class="btn light call" data-call hidden></a><a class="btn" href="#quote">Get a quote</a></div>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
