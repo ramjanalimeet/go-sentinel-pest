@@ -69,6 +69,15 @@ $("quote").onsubmit = async e => {
   }
   btn.disabled = false;
 };
+// Mark the section on screen in the menu, and close the mobile menu after a tap
+const tabs = [...all(".site > div > nav > a, .drop > a")];
+const spy = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  const t = tabs.find(a => a.hash === "#" + e.target.id);
+  if (t) tabs.forEach(a => a === t ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
+}), {rootMargin: "-45% 0px -50% 0px"});
+all("section[id]").forEach(s => spy.observe(s));
+all(".menu a").forEach(a => a.addEventListener("click", () => { document.querySelector(".menu").open = false; }));
 // Hide the mobile bar while the form is on screen
 new IntersectionObserver(([x]) => document.querySelector(".bar").classList.toggle("off", x.isIntersecting)).observe($("quote"));
 }
