@@ -29,20 +29,35 @@
 <main id="main">
 <section class="hero band" id="top">
   <div class="pitch">
-    <h1>Free pest inspections for Northern Virginia homes</h1>
-    <p class="lead">We find the problem, show you the options and give you an estimate with no obligation. Businesses welcome too.</p>
+    <p class="badge">Locally owned, VA license #17232</p>
+    <h1>Pest control for Northern Virginia homes and businesses</h1>
+    <p class="lead">Start with a free inspection. We find the problem, explain your options and give you an estimate with no obligation.</p>
+    <ul class="ticks"><li>$0 inspection fee</li><li>Plans from $45 a month</li><li>One-time visits available</li><li>4 counties, plus Manassas</li></ul>
+    <div class="row"><a class="btn big call" data-call href="tel:+18339337378">Call (833) 933-7378</a><a class="btn big line" data-book hidden>Schedule online</a></div>
   </div>
-  <form class="quick" id="quick">
-    <label for="q-pest">What did you see?<select id="q-pest"></select></label>
-    <label for="q-zip">ZIP code<input id="q-zip" inputmode="numeric" autocomplete="postal-code" maxlength="5"></label>
-    <button class="btn big">Get my free inspection</button>
-    <p class="small">$0 inspection fee. No purchase required. Or call <a href="tel:+18339337378">(833) 933-7378</a></p>
+  <form id="quote">
+    <div><h2>Get your free inspection</h2><p>Tell us what you saw and we'll contact you.</p></div>
+    <div class="two">
+      <label for="name">Full name<input class="i-user" id="name" name="name" autocomplete="name" maxlength="200" required></label>
+      <label for="phone">Phone number<input class="i-phone" id="phone" name="phone" type="tel" autocomplete="tel" pattern="[0-9+()\-. ]{10,}" title="Phone number with area code" required></label>
+      <label for="pest">What did you see?<select class="i-bug" id="pest" name="pest_concern"></select></label>
+      <label for="zip">ZIP code<input class="i-pin" id="zip" name="zip" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}" maxlength="5" title="5-digit ZIP code" required></label>
+      <label for="email">Email <small>(optional)</small><input class="i-mail" id="email" name="email" type="email" autocomplete="email"></label>
+      <label for="plan">Plan<select class="i-shield" id="plan" name="recommended_package"></select></label>
+    </div>
+    <label for="notes">Message <small>(optional)</small><textarea id="notes" name="comments" rows="2" maxlength="2000" placeholder="Where you saw it, pets, type of property"></textarea></label>
+    <label class="check" id="founding-row" hidden><input type="checkbox" id="founding-in" name="founding_interest" value="yes"><span>I'm interested in the Founding Member Discount</span></label>
+    <label class="check"><input type="checkbox" id="consent" name="consent" value="yes" required><span>Sentinel Pest Control may contact me about this request. I've read the <a href="privacy.html">privacy policy</a>.</span></label>
+    <input class="trap" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button class="btn big">Request my free inspection</button>
+    <p id="status" role="status"></p>
+    <p class="small">No purchase required. A request does not confirm an appointment.</p>
   </form>
   <img class="truck" src="assets/truck.jpg" alt="White Sentinel Pest Control service truck parked outside a brick house at dusk" width="1254" height="448" fetchpriority="high">
 </section>
 
 <section class="band trust" aria-label="Why Sentinel"><ul>
-  <li><b>Free return visits</b> on Shield 365 and Total Defense</li><li><b>Locally owned</b> in Northern Virginia</li><li><b>Licensed</b> VA Pesticide Business #17232</li><li><b>No agreement</b> needed for one-time visits</li>
+  <li><b>Free return visits</b> on Shield 365 and Total Defense</li><li><b>3-year price lock</b> for Founding Members</li><li><b>Licensed</b> VA Pesticide Business #17232</li><li><b>No agreement</b> needed for one-time visits</li>
 </ul></section>
 
 <section class="band pests" id="pests">
@@ -118,29 +133,9 @@
   </div>
 </section>
 
-<section class="band quote" id="quote">
-  <div>
-    <h2>Get your free inspection</h2>
-    <p class="lead">Tell us what you saw and we'll contact you to discuss it. No purchase is required.</p>
-    <div class="row"><a class="btn big light" data-call href="tel:+18339337378">Call (833) 933-7378</a><a class="btn big line" data-book hidden>Schedule online</a></div>
-  </div>
-  <form id="form">
-    <label for="pest">What did you see?<select id="pest" name="pest_concern"></select></label>
-    <div class="two">
-      <label for="name">Full name<input id="name" name="name" autocomplete="name" maxlength="200" required></label>
-      <label for="zip">ZIP code<input id="zip" name="zip" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}" maxlength="5" title="5-digit ZIP code" required></label>
-    </div>
-    <label for="phone">Phone number<input id="phone" name="phone" type="tel" autocomplete="tel" pattern="[0-9+()\-. ]{10,}" title="Phone number with area code" required></label>
-    <label for="email">Email (optional)<input id="email" name="email" type="email" autocomplete="email"></label>
-    <label for="plan">Plan you're interested in<select id="plan" name="recommended_package"></select></label>
-    <label for="notes">Anything else? (optional)<textarea id="notes" name="comments" rows="2" maxlength="2000" placeholder="Where you saw it, pets, type of property"></textarea></label>
-    <label class="check"><input type="checkbox" id="founding-in" name="founding_interest" value="yes"><span>I'm interested in the Founding Member Discount</span></label>
-    <label class="check"><input type="checkbox" id="consent" name="consent" value="yes" required><span>I agree to be contacted by Sentinel Pest Control about this request and have read the <a href="privacy.html">privacy policy</a></span></label>
-    <input class="trap" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <button class="btn big">Request my free inspection</button>
-    <p id="status" role="status"></p>
-    <p class="small">A request does not confirm an appointment.</p>
-  </form>
+<section class="band last">
+  <div><h2>Saw something? Let us take a look.</h2><p class="lead">Your inspection is free, with no purchase required.</p></div>
+  <div class="row"><a class="btn big" href="#quote">Get my free inspection</a><a class="btn big light" data-call href="tel:+18339337378">Call (833) 933-7378</a></div>
 </section>
 </main>
 

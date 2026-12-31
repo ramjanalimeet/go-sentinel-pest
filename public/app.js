@@ -12,11 +12,11 @@ const PESTS = [
  {id:"Wasps", signs:"Steady traffic to a nest under an eave, or to a hole in the ground.", plan:"Paper wasp nests: all home plans. Yellow jackets: Shield 365 or Total Defense"},
  {id:"Mosquitoes or ticks", signs:"Bites after time in the yard, near standing water or tall grass.", plan:"Yard Defense or Total Defense. You choose mosquitoes or ticks"}
 ];
-const PLANS = ["Not sure yet", "Essentials", "Shield 365", "Total Defense", "Yard Defense", "Strike Response", "Commercial Shield", "Commercial Strike", "Outdoor Defense"];
+const PLANS = ["Not sure", "Essentials", "Shield 365", "Total Defense", "Yard Defense", "Strike Response", "Commercial Shield", "Commercial Strike", "Outdoor Defense"];
 
 for (const n of [...PESTS.map(p => p.id), "Something else", "Not sure"])
-  for (const id of ["pest", "q-pest"]) $(id).add(new Option(n, n));
-$("pest").value = $("q-pest").value = "Not sure";
+  $("pest").add(new Option(n, n));
+$("pest").value = "Not sure";
 for (const n of PLANS) $("plan").add(new Option(n, n));
 for (const p of PESTS) {
   const li = el("li"), a = el("a", p.id), cover = el("p", "Covered by: " + p.plan);
@@ -25,16 +25,16 @@ for (const p of PESTS) {
   li.append(h, el("p", p.signs), cover);
   $("grid").append(li);
 }
-// The short form at the top fills in the full one
-$("quick").onsubmit = e => {
-  e.preventDefault();
-  $("pest").value = $("q-pest").value;
-  if ($("q-zip").value) $("zip").value = $("q-zip").value.trim();
-  $("quote").scrollIntoView();
-  $("name").focus({preventScroll: true});
+// The founding discount only applies to these two plans
+const founding = () => {
+  const ok = ["Shield 365", "Total Defense"].includes($("plan").value);
+  $("founding-row").hidden = !ok;
+  if (!ok) $("founding-in").checked = false;
 };
+$("plan").onchange = founding;
 all("[data-plan]").forEach(a => a.addEventListener("click", () => {
   $("plan").value = a.dataset.plan;
+  founding();
   if ("founding" in a.dataset) $("founding-in").checked = true;
 }));
 
@@ -48,7 +48,7 @@ const ld = el("script"); ld.type = "application/ld+json";
 ld.textContent = JSON.stringify({"@context":"https://schema.org","@type":"LocalBusiness",name:"Sentinel Pest Control",url:"https://gosentinelpest.com/",image:"https://gosentinelpest.com/assets/truck.jpg",telephone:S.phone,email:S.email,areaServed:[...all("#areas li")].map(l => l.textContent + ", VA")});
 document.head.append(ld);
 
-$("form").onsubmit = async e => {
+$("quote").onsubmit = async e => {
   e.preventDefault();
   const f = e.target, st = $("status"), btn = f.querySelector("button"), d = new FormData(f);
   if (d.get("_gotcha")) return;
@@ -63,7 +63,7 @@ $("form").onsubmit = async e => {
   try {
     const r = await fetch(S.formEndpoint, {method:"POST", body:d, headers:{Accept:"application/json"}});
     if (!r.ok) throw 0;
-    f.reset(); st.textContent = "Request sent. We'll contact you to discuss it.";
+    f.reset(); $("pest").value = "Not sure"; founding(); st.textContent = "Request sent. We'll contact you to discuss it.";
   } catch {
     st.textContent = "That didn't send. Your details are still here, so please try again or call " + S.phone + ".";
   }
