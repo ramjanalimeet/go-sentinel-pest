@@ -11,15 +11,15 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://gosentinelpest.com/">
 <meta property="og:image" content="https://gosentinelpest.com/assets/truck.jpg">
-<meta name="theme-color" content="#0c0e0b">
+<meta name="theme-color" content="#0b3b2a">
 <link rel="icon" href="assets/shield.png">
-<link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <a class="offer" href="#founding"><b>Founding Member Special:</b> 10% off your first year for the first 150 qualifying customers</a>
-<header class="band">
+<header>
   <a class="logo" href="#top"><img src="assets/shield.png" alt="" width="44" height="46"><span>Sentinel <small>Pest Control</small></span></a>
   <nav aria-label="Main"><a href="#plans">Plans and prices</a><a href="#business">Business</a><a href="#areas">Areas</a><a href="#faq">Questions</a><a data-portal hidden>Customer portal</a></nav>
   <a class="btn line" data-call href="tel:+18339337378">Call (833) 933-7378</a>
@@ -30,13 +30,13 @@
 <section class="hero band" id="top">
   <div class="pitch">
     <p class="badge">Locally owned, VA license #17232</p>
-    <h1>Pest control for Northern Virginia homes and businesses</h1>
+    <h1>Pest control for <em>Northern Virginia</em> homes and businesses</h1>
     <p class="lead">Start with a free inspection. We find the problem, explain your options and give you an estimate with no obligation.</p>
     <ul class="ticks"><li>$0 inspection fee</li><li>Plans from $45 a month</li><li>One-time visits available</li><li>4 counties, plus Manassas</li></ul>
     <div class="row"><a class="btn big call" data-call href="tel:+18339337378">Call (833) 933-7378</a><a class="btn big line" data-book hidden>Schedule online</a></div>
   </div>
   <form id="quote">
-    <div><h2>Get your free inspection</h2><p>Tell us what you saw and we'll contact you.</p></div>
+    <div><h2>Get your <em>free inspection</em></h2><p>Tell us what you saw and we'll contact you.</p></div>
     <div class="two">
       <label for="name">Full name<input class="i-user" id="name" name="name" autocomplete="name" maxlength="200" required></label>
       <label for="phone">Phone number<input class="i-phone" id="phone" name="phone" type="tel" autocomplete="tel" pattern="[0-9+()\-. ]{10,}" title="Phone number with area code" required></label>
@@ -61,13 +61,13 @@
 </ul></section>
 
 <section class="band pests" id="pests">
-  <div><h2>What we protect you from</h2>
+  <div><p class="eye">Pests we handle</p><h2>What we <em>protect</em> you from</h2>
   <p class="lead">Seen something else? Describe it in the form or call us, and we'll tell you if we can help.</p></div>
   <ul id="grid"></ul>
 </section>
 
 <section class="band plans" id="plans">
-  <h2>Prices you can see before you call</h2>
+  <p class="eye">Plans and prices</p><h2>Prices you can see <em>before you call</em></h2>
   <p class="lead">Rates are for detached homes up to 4,000 sq. ft. All three are 12-month plans with an initial fee.</p>
   <div class="cards">
     <article><h3>Essentials</h3><p>Seasonal home care</p><p class="price"><b>$45</b> per month</p><p>$179 initial fee</p>
@@ -89,15 +89,15 @@
   <p class="small">Free return visits begin 30 days after service. Rat infestations and sealing entry points are quoted separately. Larger yards and additional treatments are billed separately.</p>
 </section>
 
-<section class="band founding" id="founding">
-  <div><h2>Join early and save 10% for your first year</h2><p>For the first 150 qualifying customers on Shield 365 or Total Defense.</p><a class="btn big light" href="#quote" data-plan="Shield 365" data-founding>Claim my discount</a></div>
+<section class="band inset" id="founding"><div class="founding">
+  <div><p class="eye">Founding Member Special</p><h2>Join early and <em>save 10%</em> for your first year</h2><p>For the first 150 qualifying customers on Shield 365 or Total Defense.</p><a class="btn big light" href="#quote" data-plan="Shield 365" data-founding>Claim my discount</a></div>
   <ul><li><b>$88.90</b> first-year savings on Shield 365</li><li><b>$146.70</b> first-year savings on Total Defense</li><li><b>3 years</b> with your base price locked in</li></ul>
   <p class="small">Annual service agreement required. The discount applies to the initial service and the first 12 monthly payments. Regular base rates apply after that, during the three-year base price lock. Standard pricing applies to detached homes up to 4,000 sq. ft. Additional restrictions apply.</p>
-</section>
+</div></section>
 
 <section class="band visit" id="inspection">
   <img src="assets/visit.jpg" alt="A man in a white polo shirt shaking hands with a woman at a front door" width="1344" height="768" loading="lazy">
-  <div><h2>What happens at your free inspection</h2>
+  <div><p class="eye">How it works</p><h2>What happens at your <em>free inspection</em></h2>
   <ul><li>We inspect the accessible areas you're worried about</li><li>We identify any visible pest activity</li><li>We look for likely entry points</li><li>You get treatment recommendations for your home</li><li>You get an estimate, with no obligation</li></ul>
   <a class="btn big" href="#quote">Get my free inspection</a></div>
 </section>
@@ -105,7 +105,7 @@
 <section class="reviews band" id="reviews" hidden><h2>What customers say</h2><div id="rev"></div></section>
 
 <section class="band business" id="business">
-  <h2>Pest control that works around your business</h2>
+  <p class="eye">For businesses</p><h2>Pest control that <em>works around</em> your business</h2>
   <p class="lead">For hotels, restaurants, offices, retail, apartments and warehouses. We coordinate access with your team to limit disruption.</p>
   <ul class="three">
     <li><h3>Commercial Shield</h3><p>Monthly visits that treat covered pests, track changes and flag maintenance needs.</p><a href="#quote" data-plan="Commercial Shield">Request a monthly plan</a></li>
@@ -114,13 +114,13 @@
   </ul>
 </section>
 
-<section class="band areas" id="areas">
-  <h2>Your neighborhood is on our watch</h2>
+<section class="band inset" id="areas"><div class="areas">
+  <div><p class="eye">Service areas</p><h2>Your neighborhood is on <em>our watch</em></h2><p class="lead">Locally owned, serving homes and businesses across Northern Virginia.</p></div>
   <ul><li>Fairfax County</li><li>Loudoun County</li><li>Prince William County</li><li>Stafford County</li><li>Manassas</li><li>Manassas Park</li></ul>
-</section>
+</div></section>
 
 <section class="band faq" id="faq">
-  <h2>Questions people ask first</h2>
+  <p class="eye">Questions and answers</p><h2>Questions people <em>ask first</em></h2>
   <div>
 <details open><summary>Is the pest inspection free?</summary><p>Yes. Free pest inspections are an ongoing offer for everyone, with no purchase required.</p></details>
 <details><summary>What are the plan terms?</summary><p>Essentials, Shield 365 and Total Defense are 12-month plans with an initial fee plus monthly billing. Rates are for detached homes up to 4,000 sq. ft.</p></details>
@@ -134,7 +134,7 @@
 </section>
 
 <section class="band last">
-  <div><h2>Saw something? Let us take a look.</h2><p class="lead">Your inspection is free, with no purchase required.</p></div>
+  <div><h2>Saw something? <em>Let us take a look.</em></h2><p class="lead">Your inspection is free, with no purchase required.</p></div>
   <div class="row"><a class="btn big" href="#quote">Get my free inspection</a><a class="btn big light" data-call href="tel:+18339337378">Call (833) 933-7378</a></div>
 </section>
 </main>
