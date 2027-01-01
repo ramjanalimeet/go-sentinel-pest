@@ -40,6 +40,8 @@ $("plogin").onsubmit = async e => {
   catch (x) { $("p-msg").textContent = x.message; }
   b.disabled = false;
 };
+// Off until now, so pressing it early can't put the code in the address bar
+$("plogin").querySelector("button").disabled = false;
 $("p-out").onclick = async () => { try { await call("logout", {}); show(false); scrollTo(0, 0); $("plogin").elements.phone.focus({preventScroll: true}); } catch (x) { $("p-sub").textContent = x.message; } };
 $("pvisit").onsubmit = async e => {
   e.preventDefault(); const f = e.target, b = f.querySelector("button"); b.disabled = true; $("p-sent").textContent = "Sending...";

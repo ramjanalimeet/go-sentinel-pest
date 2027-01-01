@@ -168,6 +168,7 @@ const form = $("quote");
 if (form) {
   fill(form, new URLSearchParams(location.search));
   form.elements.plan.onchange = () => discount(form);
+  form.querySelector("button").disabled = false; // off until now, so an early press can't put the details in the address bar
   form.onsubmit = async e => {
     e.preventDefault();
     const st = $("status"), btn = form.querySelector("button");

@@ -85,7 +85,7 @@ const form = (planName = "Not sure") => `<form id="quote">
     <label>Message <small>(optional)</small><textarea name="comments" rows="2" maxlength="2000" placeholder="Where you saw it, pets, type of property"></textarea></label>
     <label class="check" data-founding hidden><input type="checkbox" name="founding" value="yes"><span>I'm interested in the Founding Member Discount</span></label>
     ${consent}
-    <button class="btn">Request my free inspection</button>
+    <button class="btn" disabled>Request my free inspection</button>
     <p id="status" role="status"></p>
     <p class="small">No purchase required. A request does not confirm an appointment.</p>
   </form>`;
@@ -290,7 +290,7 @@ inner("/customer-portal/", "Customer portal | Sentinel Pest Control", "Sign in t
     <div><h2>Customer sign in</h2><p>Use the phone number on your account.</p></div>
     <label>Phone number<input class="i-phone" name="phone" type="tel" autocomplete="username" placeholder="(703) 555-0123" required></label>
     <label>Access code<input class="i-key" id="pcode" name="code" autocomplete="current-password" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="6 letters and numbers" required></label>
-    <button class="btn">Sign in</button>
+    <button class="btn" disabled>Sign in</button>
     <p id="p-msg" role="alert"></p>
     <p class="small">Don't have a code, or lost it? Call <a href="${TELHREF}">${TEL}</a> and we'll set you up.</p>
   </form>`) + `<section class="band pways"><div class="ppay"><div><h2>Here to pay a bill?</h2><p>Billing opens in GorillaDesk, the billing service we use. It has its own sign-in, so you don't need an access code.</p></div><button type="button" class="btn" data-pay>${ic("badge-dollar-sign")}Pay my bill</button><p class="paymsg" role="status"></p></div><div class="strip"><div><h2>Not a customer yet?</h2><p>Start with a free inspection. There's no fee and nothing you have to buy.</p></div><div class="row">${btn(ask(), "Get my free inspection")}${btn("/services/", "See our plans", "ghost")}</div></div></section></div>
