@@ -60,23 +60,65 @@ const book = $("book"), bf = $("bform");
 if (book?.showModal) {
   const F = bf.elements, done = $("b-ok");
   const NOTE = {"Not sure": "We inspect first, then explain which option fits.", "Essentials": "3 visits a year. 12-month plan, $179 initial fee.", "Shield 365": "4 visits a year with rodent control and free return visits. 12-month plan, $229 initial fee.", "Total Defense": "Shield 365 plus 7 yard treatments. 12-month plan, $279 initial fee.", "Yard Defense": "Prices start at $79. A treatment every 21 days, April through October.", "Strike Response": "Prices start at $129. One visit, inside and out, with no agreement.", "Commercial Shield": "Monthly visits, quoted for your property."};
-  const pick = () => { discount(bf); $("b-note").textContent = NOTE[F.plan.value] || ""; };
+  const iso = d => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
+  const at = s => new Date(s + "T12:00"), fmt = (d, o) => d.toLocaleDateString("en-US", o), plus = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, 12);
+
+  const pick = () => {
+    discount(bf); const deal = F.founding.checked, note = NOTE[F.plan.value] || "";
+    bf.querySelectorAll(".note").forEach(n => { n.textContent = deal ? note.replace("$229", "$206.10").replace("$279", "$251.10") : note; });
+    bf.querySelectorAll("[data-now]").forEach(x => { x.textContent = deal ? x.dataset.now : x.dataset.was; });
+    $("s-plan").textContent = F.plan.value === "Not sure" ? "Free inspection" : "Free inspection for " + (F.plan.value === "Commercial Shield" ? "your business" : F.plan.value);
+    const t = F.time.value.toLowerCase();
+    $("s-when").textContent = F.date.value ? fmt(at(F.date.value), {weekday: "long", month: "long", day: "numeric"}) + ", " + t : t === "any time" ? "Any day, any time" : "Any day, " + t;
+  };
+
+  // Calendar: from tomorrow to six months ahead. Arrow keys move between days.
+  let month, first, last;
+  const key = d => d.getFullYear() * 12 + d.getMonth();
+  const draw = focus => {
+    $("c-month").textContent = fmt(month, {month: "long", year: "numeric"});
+    $("c-prev").disabled = key(month) <= key(first); $("c-next").disabled = key(month) >= key(last);
+    const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate(), cells = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map(x => { const s = el("span", x); s.setAttribute("aria-hidden", "true"); return s; });
+    let tab;
+    for (let i = 1; i <= days; i++) {
+      const d = new Date(month.getFullYear(), month.getMonth(), i, 12), b = el("button", String(i)), v = iso(d);
+      b.type = "button"; b.dataset.d = v; b.disabled = v < iso(first) || v > iso(last); b.tabIndex = -1;
+      b.setAttribute("aria-label", fmt(d, {weekday: "long", month: "long", day: "numeric"})); b.setAttribute("aria-pressed", v === F.date.value);
+      if (i === 1) b.style.gridColumnStart = d.getDay() + 1;
+      if (!b.disabled && (!tab || v === (focus || F.date.value))) tab = b;
+      cells.push(b);
+    }
+    $("c-grid").replaceChildren(...cells);
+    if (tab) { tab.tabIndex = 0; if (focus) tab.focus(); }
+    $("c-any").setAttribute("aria-pressed", !F.date.value);
+  };
+  const turn = n => { month = new Date(month.getFullYear(), month.getMonth() + n, 1, 12); draw(); };
+  const choose = v => { F.date.value = v; draw(v); pick(); };
+  $("c-prev").onclick = () => turn(-1); $("c-next").onclick = () => turn(1); $("c-any").onclick = () => choose("");
+  $("c-grid").onclick = e => { const v = e.target.dataset.d; if (v) choose(v); };
+  $("c-grid").onkeydown = e => {
+    const n = {ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7}[e.key], v = e.target.dataset.d;
+    if (!n || !v) return;
+    e.preventDefault(); const d = plus(at(v), n);
+    if (iso(d) < iso(first) || iso(d) > iso(last)) return;
+    month = new Date(d.getFullYear(), d.getMonth(), 1, 12); draw(iso(d));
+  };
   const open = q => {
-    if (!done.hidden) { bf.reset(); done.hidden = true; bf.hidden = false; }
+    if (!done.hidden) { bf.reset(); F.date.value = ""; done.hidden = true; bf.hidden = false; }
     fill(bf, q);
     // Commercial Strike and Outdoor Defense aren't in the short list: keep the request by adding it to the message
     const other = ["Commercial Strike", "Outdoor Defense"].includes(q.get("plan")) && q.get("plan");
     if (other) { F.plan.value = "Commercial Shield"; if (!F.comments.value) F.comments.value = "I'm asking about " + other + "."; }
-    pick();
-    const t = new Date(); t.setDate(t.getDate() + 1);
-    F.date.min = [t.getFullYear(), String(t.getMonth() + 1).padStart(2, "0"), String(t.getDate()).padStart(2, "0")].join("-");
+    first = plus(new Date(), 1); last = plus(new Date(), 180);
+    if (F.date.value && F.date.value < iso(first)) F.date.value = "";
+    month = F.date.value ? at(F.date.value) : first; draw(); pick();
     $("b-status").textContent = ""; document.documentElement.classList.add("locked"); book.showModal(); book.scrollTop = 0; $("book-t").focus({preventScroll: true});
   };
   all('a[href^="/free-inspection/"][href$="#quote"]').forEach(a => a.addEventListener("click", e => {
     if (e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault(); open(new URL(a.href).searchParams);
   }));
-  bf.addEventListener("change", e => { if (e.target.name === "plan") pick(); });
+  bf.addEventListener("change", e => { if (["plan", "time", "founding"].includes(e.target.name)) pick(); });
   book.querySelectorAll("[data-close]").forEach(b => { b.onclick = () => book.close(); });
   book.onclick = e => { if (e.target === book) book.close(); };
   book.onclose = () => document.documentElement.classList.remove("locked");
@@ -92,6 +134,9 @@ if (book?.showModal) {
     b.disabled = false;
   };
 }
+
+// Tidy the phone number once it's typed
+all('input[name="phone"]').forEach(i => i.addEventListener("change", () => { const d = i.value.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, ""); if (d.length === 10) i.value = `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`; }));
 
 const form = $("quote");
 if (form) {

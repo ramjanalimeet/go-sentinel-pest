@@ -92,25 +92,31 @@ const form = (planName = "Not sure") => `<form id="quote">
   </form>`;
 
 // Booking pop-up, all on one page. Opens from every "free inspection" link; without JavaScript those links go to the form page.
-const row = ([v, t, s, p]) => `<label><input type="radio" name="plan" value="${v}"${v === "Not sure" ? " checked" : ""}><span><strong>${t}</strong><small>${s}</small><b>${p}</b></span></label>`;
+const row = ([v, t, s, p, now]) => `<label><input type="radio" name="plan" value="${v}"${v === "Not sure" ? " checked" : ""}><span><strong>${t}</strong><small>${s}</small><b>${now ? `<span data-was="${p}" data-now="${now}">${p}</span>` : p}${PLANS[v] ? "<i>/mo</i>" : ""}</b></span></label>`;
 const booking = `<dialog id="book" aria-labelledby="book-t"><form id="bform">
-  <button type="button" class="x" data-close aria-label="Close"></button>
-  <div class="pick"><h2 id="book-t" tabindex="-1">Book your free inspection</h2><p>Pick a service, or let us recommend one. You can change it later.</p>
+  <div class="bhead"><h2 id="book-t" tabindex="-1">Book your free inspection</h2><a href="${TELHREF}" aria-label="Call ${TEL}">${ic("phone")}<span>${TEL}</span></a><button type="button" class="x" data-close aria-label="Close"></button></div>
+  <div class="bcols">
+  <div class="pick"><h3><i>1</i>Choose a service</h3>
     <fieldset><legend>Choose a service</legend>
       ${row(["Not sure", "I'm not sure yet", "Inspect first, then recommend", "Free"])}
-      ${Object.entries(PLANS).map(([n, p]) => row([n, n, p.sub, p.price + "<i>/mo</i>"])).join("")}
+      <h4>Home plans</h4>
+      ${Object.entries(PLANS).map(([n, p]) => row([n, n, p.sub, p.price, p.deal?.match(/\$[\d.]+/)[0]])).join("")}
+      <h4>Other services</h4>
       ${[["Yard Defense", "Yard Defense", "Mosquito or tick control", "<i>from </i>$79"], ["Strike Response", "Strike Response", "One-time visit", "<i>from </i>$129"], ["Commercial Shield", "Commercial", "For your business", "Quote"]].map(row).join("")}
-    </fieldset><p class="note" id="b-note"></p></div>
-  <div class="fill"><h3>Your details</h3><div class="two">
-      ${who}
-      <label>What did you see?<select class="i-bug" name="pest">${opts(PEST_NAMES)}</select></label>
-      <label>Preferred date <small>(optional)</small><input type="date" name="date"></label></div>
-    <fieldset class="pills"><legend>Time of day</legend>${["Any time", "Morning", "Afternoon"].map((x, i) => `<label><input type="radio" name="time" value="${x}"${i ? "" : " checked"}><span>${x}</span></label>`).join("")}</fieldset>
-    <label>Anything we should know? <small>(optional)</small><textarea name="comments" rows="2" maxlength="2000" placeholder="Where you saw it, pets, type of property"></textarea></label>
-    <label class="check" data-founding hidden><input type="checkbox" name="founding" value="yes"><span>I'm interested in the Founding Member Discount (10% off the first year)</span></label>
-    ${consent}
-    <button class="btn" id="b-send">Request my free inspection</button>
-    <p id="b-status" role="status"></p><p class="small">$0 inspection fee. We'll contact you to confirm a time.</p></div>
+    </fieldset><p class="note"></p></div>
+  <div class="when"><h3><i>2</i>Pick a day</h3><input type="hidden" name="date">
+    <div class="chead"><strong id="c-month" aria-live="polite"></strong><button type="button" id="c-prev" aria-label="Previous month"></button><button type="button" id="c-next" aria-label="Next month"></button></div>
+    <div class="cgrid" id="c-grid" role="group" aria-labelledby="c-month"></div>
+    <button type="button" id="c-any" aria-pressed="true">Any day works</button>
+    <fieldset class="pills"><legend>Time of day</legend><div>${["Any time", "Morning", "Afternoon"].map((x, i) => `<label><input type="radio" name="time" value="${x}"${i ? "" : " checked"}><span>${x}</span></label>`).join("")}</div></fieldset></div>
+  <div class="fill"><h3><i>3</i>Your details</h3><div class="two">
+      ${who}</div>
+    <label>What did you see?<select class="i-bug" name="pest">${opts(PEST_NAMES)}</select></label>
+    <label>Anything we should know? <small>(optional)</small><textarea name="comments" rows="3" maxlength="2000" placeholder="Where you saw it, pets, type of property"></textarea></label>
+    <label class="check" data-founding hidden><input type="checkbox" name="founding" value="yes"><span>I want the Founding Member Discount, 10% off the first year</span></label>
+    ${consent}</div>
+  </div>
+  <div class="bfoot"><p id="b-status" role="status"></p><p class="sum" aria-live="polite"><b id="s-plan"></b><span id="s-when"></span></p><p class="note"></p><button class="btn" id="b-send">Request my free inspection</button></div>
 </form>
 <div class="done" id="b-ok" hidden><button type="button" class="x" data-close aria-label="Close"></button><i></i><h2 tabindex="-1">Request received</h2><p class="lead" id="b-done"></p><div class="row"><button type="button" class="btn" data-close>Done</button>${call("ghost")}</div></div></dialog>`;
 
@@ -194,7 +200,7 @@ add({path: "/", hero: true, title: "Sentinel Pest Control | Northern Virginia", 
     <div class="row">${btn(ask(), "Get my free inspection")}${call("line")}</div>
     <p class="proof"><span>$0 inspection fee</span><span>Locally owned</span><span>VA license #17232</span></p>
   </div>
-  <button type="button" id="play" aria-haspopup="dialog"><img src="/assets/img/visit.webp" alt="" width="800" height="560"><i></i><span>See how we work<small>1 minute, with sound</small></span></button>
+  <button type="button" id="play" aria-haspopup="dialog"><img src="/assets/img/film.webp" alt="" width="1280" height="720" fetchpriority="high"><i></i><span>See how we work<small>1 min video</small></span></button>
 </div></section>
 <section class="saw band" aria-labelledby="saw-h"><div><h2 id="saw-h">What did you see?</h2><ul>${PESTS.map(p => `<li><a href="${ask({pest: p.id})}">${thumb(p.slug)}<span>${p.slug === "mosquitoes-and-ticks" ? "Mosquitoes" : p.id}</span></a></li>`).join("")}<li><a href="${ask()}"><i>?</i><span>Not sure</span></a></li></ul></div></section>
 <section class="band tight">${facts([["shield-check", "Free return visits", "on Shield 365 and Total Defense"], ["badge-dollar-sign", "3-year price lock", "for Founding Members"], ["circle-check", "Licensed", "VA Pesticide Business #17232"], ["clipboard-list", "No agreement", "needed for one-time visits"]])}</section>
