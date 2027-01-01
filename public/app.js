@@ -5,7 +5,6 @@ const el = (tag, text) => { const e = document.createElement(tag); if (text) e.t
 const link = (q, url) => { if (url) all(q).forEach(a => { a.href = url; a.hidden = false; }); };
 link("[data-portal]", S.portalUrl); link("[data-book]", S.bookingUrl);
 if (S.bookingUrl) all("[data-bookrow]").forEach(r => { r.hidden = false; });
-if (S.portalUrl) all("[data-portalrow]").forEach(r => { r.hidden = false; });
 if (S.reviews?.length && $("reviews")) {
   $("reviews").hidden = false;
   for (const r of S.reviews) { const q = el("blockquote", r.text); q.append(el("cite", [r.name, r.source].filter(Boolean).join(", "))); $("rev").append(q); }
