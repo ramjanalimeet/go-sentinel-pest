@@ -13,8 +13,8 @@ L=[("hook","Scratching in the attic? Ants in the kitchen? You don't have to gues
 k=Kokoro(sys.argv[1],sys.argv[2]);SR=24000;out=[];t=0.35;T=[]
 out.append(np.zeros(int(SR*t),np.float32))
 for id,x in L:
-    ph=k.tokenizer.phonemize(x,"en-us");a,sr=k.create(x,voice="af_heart",speed=1.0,lang="en-us")
+    ph=k.tokenizer.phonemize(x,"en-us");a,sr=k.create(x,voice="am_michael",speed=1.0,lang="en-us")
     i=np.where(np.abs(a)>.01)[0];a=a[max(0,i[0]-600):i[-1]+1800]
     d=len(a)/sr;T.append(dict(id=id,start=round(t,3),end=round(t+d,3),text=x));print(id,round(t,2),round(d,2),ph)
-    g=.85;out+= [a.astype(np.float32),np.zeros(int(SR*g),np.float32)];t+=len(a)/SR+int(SR*g)/SR
+    g=.8;out+= [a.astype(np.float32),np.zeros(int(SR*g),np.float32)];t+=len(a)/SR+int(SR*g)/SR
 out.append(np.zeros(max(0,60*SR-sum(map(len,out))),np.float32));a=np.concatenate(out);sf.write(sys.argv[3],a,SR);json.dump(dict(total=len(a)/SR,lines=T),open("timing.json","w"));print("total",len(a)/SR,"peak",abs(a).max())

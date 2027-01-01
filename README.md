@@ -11,3 +11,5 @@ Static site. The pages are generated: edit `build.mjs`, run `node build.mjs`, an
 Before launch, set `formEndpoint` in `config.js`. Until then the form opens a ready-written email instead of sending. If this site replaces the current one, also set direct `bookingUrl` and `portalUrl` links.
 
 The home page video is made from `video/`: `voice.py` records the narration and writes `timing.json`, `video.html` holds the scenes, and `node render.js voice.wav out.mp4` renders it. `worker.js` only serves the video in parts, which Safari needs.
+
+Footage and photos in `video/footage/` are free for commercial use. From Pexels (IDs): 4108555, 9118984, 4770380, 5467313, 7584762, 3768941 (video), 31763539, 32497162, 8293642, 8293667, 8293680, 7014596, 5813742, 10045063, 12972049 (photos). From Mixkit, free license: 4820. The people shown are not Sentinel staff or customers. The voice is Kokoro (`am_michael`), Apache 2.0.

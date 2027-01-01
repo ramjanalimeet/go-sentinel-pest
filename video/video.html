@@ -2,103 +2,79 @@
 <style>
 @font-face{font-family:Hanken;src:url(../public/assets/hanken.woff2);font-weight:100 900}
 *{box-sizing:border-box;margin:0;padding:0}body{background:#000}
-#f{position:relative;width:1280px;height:720px;overflow:hidden;background:radial-gradient(70% 90% at 85% 0,#20261a,#0b0c0a 70%);color:#fff;font:600 32px/1.3 Hanken}
-.sc{position:absolute;inset:0;visibility:hidden}b,h1,h2{font-weight:800;letter-spacing:-.025em}h1{font-size:92px;line-height:1.02}h2{font-size:58px;line-height:1.08}em{font-style:normal;color:#c1fc00}
-.ab{position:absolute}.photo{object-fit:cover;display:block}.card{background:#fff;color:#12140f;border-radius:28px;box-shadow:0 24px 60px #0008}
-.steps{left:64px;top:48px;display:flex;gap:14px;align-items:center;font-size:30px}.steps i{font-style:normal;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-weight:800;border:2px solid #ffffff50;color:#ffffffa0}.steps i.on{background:#c1fc00;color:#12140f;border-color:#c1fc00}.steps u{width:44px;height:3px;background:#ffffff40}
+#f{position:relative;width:1280px;height:720px;overflow:hidden;background:#000;color:#fff;font:600 34px/1.3 Hanken}
+.ab,.bg,.t{position:absolute}.bg{inset:0;width:100%;height:100%;object-fit:cover;filter:contrast(1.05) saturate(1.04)}
+#g{inset:0;background:linear-gradient(#0a0a0a59,#0a0a0a00 26%,#0a0a0a00 42%,#0a0a0ae6 96%)}
+b,h1,h2{font-weight:800;letter-spacing:-.025em}h2{font-size:66px;line-height:1.05;text-shadow:0 2px 24px #000a}h1{font-size:112px;line-height:1}em{font-style:normal;color:#c1fc00}
+.t{left:64px;bottom:60px}.sub{font-size:36px;margin-top:14px;text-shadow:0 2px 16px #000}
+.steps{left:64px;top:44px;display:flex;gap:12px;align-items:center;font-size:28px;background:#0a0a0ab8;border-radius:99px;padding:10px 12px}.steps i{font-style:normal;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:800;border:2px solid #ffffff60}.steps i.on{background:#c1fc00;color:#12140f;border-color:#c1fc00}.steps u{width:30px;height:3px;background:#ffffff50}
+.pill{display:inline-block;background:#c1fc00;color:#12140f;border-radius:99px;font-weight:800}
+.card{background:#fff;color:#12140f;border-radius:26px;box-shadow:0 24px 60px #0009}
 .tick{display:flex;gap:18px;align-items:center}.tick::before{content:"";flex:none;width:42px;height:42px;border-radius:50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2312140f' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/28px no-repeat #c1fc00}
-.pill{background:#c1fc00;color:#12140f;border-radius:99px;font-weight:800}.soft{color:#d5d8cf}
-.in{border:2px solid #b9bdb1;border-radius:14px;height:64px;padding:0 20px;display:flex;align-items:center;font-size:30px;white-space:nowrap}.lb{font-size:25px;margin:0 0 6px}
-svg text{font:800 20px Hanken}
+.in{border:2px solid #b9bdb1;border-radius:12px;height:56px;padding:0 18px;display:flex;align-items:center;font-size:28px;white-space:nowrap}.lb{font-size:23px;margin:14px 0 5px}
+.ring{width:190px;height:190px;border-radius:50%;border:5px solid #c1fc00;margin:-95px 0 0 -95px;box-shadow:0 0 0 2px #0006,inset 0 0 0 2px #0006}
+strong{font-size:84px;font-weight:800;letter-spacing:-.03em;color:#c1fc00;line-height:1}
 </style>
-<div id="f">
-<section class="sc" data-s="0" data-e="house1"><div class="ab" id="cam1" style="inset:0;transform-origin:0 0"></div>
-  <div class="ab" style="inset:0;background:linear-gradient(#0b0c0a00 55%,#0b0c0af2 88%)" id="sh"></div>
-  <h2 class="ab" style="left:64px;bottom:60px" data-i="h0" data-o="h1">Scratching in the <em>attic?</em></h2>
-  <h2 class="ab" style="left:64px;bottom:60px" data-i="h1" data-o="h2">Ants in the <em>kitchen?</em></h2>
-  <h2 class="ab" style="left:64px;bottom:60px" data-i="h2">You don't have<br>to <em>guess.</em></h2></section>
+<div id="f"><div id="bgs"></div><div class="ab" id="lamp" style="inset:0"></div><div class="ab" id="g"></div><div class="ab" id="shade" style="inset:0;background:#0a0a0a"></div>
+ <h2 class="t" data-i="h0" data-o="h1">Scratching in the <em>attic?</em></h2>
+ <h2 class="t" data-i="h1" data-o="h2">Ants in the <em>kitchen?</em></h2>
+ <h2 class="t" data-i="h2" data-o="w">You don't have to <em>guess.</em></h2>
 
-<section class="sc" data-s="who">
-  <div class="ab" style="left:64px;top:56px;width:1152px;height:412px;border-radius:30px;overflow:hidden"><img class="photo" id="tr" src="../public/assets/truck.jpg" style="width:100%;height:100%"></div>
-  <h2 class="ab" style="left:64px;top:500px" data-i="w0">Sentinel Pest Control</h2>
-  <div class="ab" style="left:64px;top:598px;display:flex;gap:44px;font-size:34px"><span class="tick" data-i="w1">Locally owned</span><span class="tick" data-i="w2">VA license #17232</span></div></section>
+ <div class="t" data-i="w0" data-o="w1"><h2>Sentinel Pest Control</h2><p class="sub">Northern Virginia</p></div>
+ <div class="ab" data-i="w1" data-o="s1" style="left:64px;top:64px;width:1152px;height:412px;border-radius:28px;overflow:hidden;box-shadow:0 30px 70px #000b"><img id="tr" src="../public/assets/truck.jpg" style="width:100%;height:100%;object-fit:cover;display:block"></div>
+ <div class="ab" data-i="w1" data-o="s1" style="left:64px;top:520px;font-size:42px"><span class="tick">Locally owned</span></div>
+ <div class="ab" data-i="w2" data-o="s1" style="left:470px;top:520px;font-size:42px"><span class="tick">VA license #17232</span></div>
+ <h2 class="ab" data-i="w3" data-o="s1" style="left:64px;top:604px;font-size:54px">Here's <em>how we work</em></h2>
 
-<section class="sc" data-s="s1"><div class="ab steps"><i class="on">1</i><u></u><i>2</i><u></u><i>3</i></div>
-  <div class="ab" style="left:64px;top:150px;width:520px"><h2 data-i="a1">Request a free inspection</h2>
-   <p class="soft" style="margin-top:20px;font-size:34px" data-i="a2">Online, or call<br><b style="font-size:46px;color:#fff">(833) 933-7378</b></p>
-   <div style="display:flex;gap:24px;align-items:center;margin-top:34px" data-i="a3"><span class="pill" style="font-size:72px;line-height:1;padding:18px 34px 22px">$0</span><span style="font-size:32px">inspection fee,<br>nothing to buy</span></div></div>
-  <div class="ab card" style="left:650px;top:84px;width:566px;padding:36px" data-i="a0"><b style="font-size:38px">Get your free inspection</b>
-   <p class="lb" style="margin-top:20px">What did you see?</p><div class="in"><span id="ty1"></span></div>
-   <p class="lb" style="margin-top:16px">ZIP code</p><div class="in"><span id="ty2"></span></div>
-   <p class="lb" style="margin-top:16px">Phone number</p><div class="in"><span id="ty3"></span></div>
-   <div class="pill" id="bt" style="margin-top:28px;height:78px;display:grid;place-items:center;font-size:32px">Request my free inspection</div></div>
-  <svg class="ab" id="cur" width="54" height="54" viewBox="0 0 24 24"><path d="M5 2l14 11-6.500 1 3.500 7-3 1.400-3.400-7L5 20z" fill="#12140f" stroke="#fff" stroke-width="1.500"/></svg></section>
+ <div class="ab steps" data-i="s1" data-o="s3e"><i id="n1">1</i><u></u><i id="n2">2</i><u></u><i id="n3">3</i></div>
+ <div class="t" data-i="a1" data-o="a2"><h2>Request a<br>free inspection</h2></div>
+ <div class="ab card" data-i="a0" data-o="a2" style="right:56px;top:74px;width:430px;padding:28px 30px 32px"><b style="font-size:31px">Get your free inspection</b><p class="lb">What did you see?</p><div class="in"><span id="ty1"></span></div><p class="lb">ZIP code</p><div class="in"><span id="ty2"></span></div><div class="pill" id="bt" style="margin-top:22px;width:100%;text-align:center;padding:16px 0;font-size:26px">Request my inspection</div></div>
+ <div class="t" data-i="a2" data-o="a3"><h2>Or call us</h2><p style="font:800 60px/1.1 Hanken;color:#c1fc00;margin-top:10px;text-shadow:0 2px 16px #000">(833) 933-7378</p></div>
+ <div class="t" data-i="a3" data-o="s2" style="display:flex;gap:28px;align-items:center"><span class="pill" style="font-size:92px;line-height:1;padding:18px 40px 24px">$0</span><h2 style="font-size:54px">inspection fee,<br>nothing to buy</h2></div>
 
-<section class="sc" data-s="s2"><div class="ab steps"><i class="on">1</i><u></u><i class="on">2</i><u></u><i>3</i></div>
-  <div class="ab" id="cam2" style="left:612px;top:20px;width:680px;height:680px"></div>
-  <h2 class="ab" style="left:64px;top:150px;width:520px" data-i="b0">We take a<br>closer look</h2>
-  <div class="ab" style="left:64px;top:320px;width:540px;display:grid;gap:30px;font-size:35px;line-height:1.2"><span class="tick" data-i="b1">The areas you're worried about</span><span class="tick" data-i="b2">Pest activity we can see</span><span class="tick" data-i="b3">Where pests may be getting in</span></div></section>
+ <h2 class="t" data-i="b0" data-o="b1">We take a <em>closer look</em></h2>
+ <h2 class="t" data-i="b1" data-o="b2">The areas you're<br><em>worried about</em></h2>
+ <h2 class="t" data-i="b2" data-o="b3">Pest activity<br><em>we can see</em></h2>
+ <h2 class="t" data-i="b3" data-o="s3">Where pests may<br><em>be getting in</em></h2>
+ <div class="ab ring" id="k2"></div><div class="ab ring" id="k3"></div>
 
-<section class="sc" data-s="s3"><img class="photo ab" id="vi" src="../public/assets/visit.jpg" style="inset:0;width:100%;height:100%;object-position:50% 20%"><div class="ab" style="inset:0;background:linear-gradient(90deg,#0b0c0a20 20%,#0b0c0ae0 75%)"></div><div class="ab" style="left:0;top:0;width:420px;height:150px;background:radial-gradient(100% 100% at 0 0,#0b0c0acc,#0b0c0a00)"></div>
-  <div class="ab steps"><i class="on">1</i><u></u><i class="on">2</i><u></u><i class="on">3</i></div>
-  <div class="ab card" style="right:64px;top:130px;width:520px;padding:42px" data-i="c0"><b style="font-size:46px;line-height:1.1;display:block">A clear plan<br>for your property</b><div style="display:grid;gap:22px;margin-top:30px;font-size:34px;line-height:1.2"><span class="tick" data-i="c1">What we recommend</span><span class="tick" data-i="c2">Your estimate</span><span class="tick" data-i="c3">No obligation</span></div></div></section>
+ <h2 class="t" data-i="c1" data-o="c2">Treatment that<br><em>suits your property</em></h2>
+ <div class="t" data-i="c2" data-o="p"><h2>An estimate with<br><em>no obligation</em></h2></div>
 
-<section class="sc" data-s="plans"><h2 class="ab" style="left:64px;top:52px" data-i="p0">Choose what fits</h2>
-  <div class="ab" style="left:64px;top:150px;width:1152px;display:grid;grid-template-columns:1fr 1fr;gap:24px" id="pl">
-   <div class="card pc" data-i="p1"><b>Home plans</b><span>From <strong>$45</strong> a month</span><small>12-month plans, plus an initial fee</small></div>
-   <div class="card pc" data-i="p2"><b>One-time visit</b><span>From <strong>$129</strong></span><small>No ongoing agreement</small></div>
-   <div class="card pc" data-i="p3"><b>Mosquito or tick control</b><span>From <strong>$79</strong> a visit</span><small>For your yard, April to October</small></div>
-   <div class="card pc" data-i="p4"><b>Business service</b><span><strong>By quote</strong></span><small>Monthly, one-time or seasonal</small></div></div>
-  <style>.pc{padding:30px 34px;height:244px;display:flex;flex-direction:column}.pc b{font-size:38px}.pc span{font-size:32px;margin-top:auto}.pc strong{font-size:60px;letter-spacing:-.03em;font-weight:800;line-height:1.1}.pc small{font-size:27px;color:#50554a}</style></section>
+ <h2 class="t" data-i="p0" data-o="p1">Then choose <em>what fits</em></h2>
+ <div class="t" data-i="p1" data-o="p2"><h2>Home plans</h2><p class="sub">From <strong>$45</strong> a month</p><p style="font-size:28px;margin-top:6px">12-month plans, plus an initial fee</p></div>
+ <div class="t" data-i="p2" data-o="p3"><h2>One-time visit</h2><p class="sub">From <strong>$129</strong></p></div>
+ <div class="t" data-i="p3" data-o="p4"><h2>Mosquito or tick control</h2><p class="sub">From <strong>$79</strong> a visit</p></div>
+ <div class="t" data-i="p4" data-o="r"><h2>Service for your business</h2><p class="sub"><strong style="font-size:64px">By quote</strong></p></div>
 
-<section class="sc" data-s="ret"><div class="ab" style="left:64px;top:64px;display:flex;gap:18px" data-i="r0"><span class="pill" style="padding:14px 30px;font-size:36px">Shield 365</span><span class="pill" style="padding:14px 30px;font-size:36px">Total Defense</span></div>
-  <div class="ab" style="left:64px;top:176px" data-i="r1"><h1>Pests come back?<br><em>So do we, free.</em></h1></div>
-  <div class="ab" style="left:64px;top:424px;width:1152px"><div style="height:6px;border-radius:9px;background:#ffffff2e"><div id="bar" style="height:100%;border-radius:9px;background:#c1fc00"></div></div><div id="sea" style="display:grid;grid-template-columns:repeat(4,1fr);margin-top:-25px"></div></div>
-  <p class="ab soft" style="left:64px;top:590px;font-size:30px" data-i="r2">4 home visits a year. Free return visits are for covered pests<br>and mice, beginning 30 days after service.</p></section>
+ <div class="ab" style="left:64px;top:56px;display:flex;gap:16px" data-i="r0" data-o="e"><span class="pill" style="padding:12px 28px;font-size:36px">Shield 365</span><span class="pill" style="padding:12px 28px;font-size:36px">Total Defense</span></div>
+ <div class="t" data-i="r1" data-o="e"><h2 style="font-size:84px">Pests come back?<br><em>So do we, free.</em></h2><p style="font-size:27px;margin-top:16px;text-shadow:0 1px 10px #000">Free return visits are for covered pests and mice, beginning 30 days after service.</p></div>
 
-<section class="sc" data-s="end"><img class="photo ab" id="he" src="../public/assets/hero.jpg" style="inset:0;width:100%;height:100%;object-position:20% 50%"><div class="ab" style="inset:0;background:#0a0a0ad0"></div>
-  <div class="ab" style="inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center"><img src="../public/assets/logo-white.png" style="height:104px;margin-bottom:44px" data-i="e0"><h1 style="font-size:104px"><span data-i="e1" style="display:block">Your property.</span><em data-i="e2" style="display:block">Our watch.</em></h1>
-  <span class="pill" style="margin-top:46px;padding:22px 46px;font-size:44px" data-i="e3">Call (833) 933-7378</span><span style="margin-top:22px;font-size:34px" data-i="e4">Free inspections across Northern Virginia</span></div></section>
+ <div class="ab" style="inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center"><img src="../public/assets/logo-white.png" style="height:104px;margin-bottom:40px" data-i="e0"><h1><span data-i="e1" style="display:block">Your property.</span><em data-i="e2" style="display:block">Our watch.</em></h1>
+ <span class="pill" style="margin-top:42px;padding:20px 46px 22px;font-size:46px" data-i="e3">Call (833) 933-7378</span><span style="margin-top:20px;font-size:36px" data-i="e4">Request your free inspection today</span></div>
 </div>
 <script>
-// Cutaway drawing of a house. Markers are switched on by time.
-const W='stroke="#e9ece2" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"',T='stroke="#aab09f" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"';
-const house=id=>`<svg id="${id}" viewBox="0 0 640 620" width="100%" height="100%"><defs><linearGradient id="g${id}" x2="0" y2="1"><stop stop-color="#3a3a26"/><stop offset="1" stop-color="#1b1d15"/></linearGradient><clipPath id="c${id}"><path d="M320 50 560 210H532V560H108V210H80z"/></clipPath></defs>
-<path d="M0 480H108M532 480H640" ${W}/><g stroke="#ffffff22" stroke-width="2">${[...Array(12)].map((_,i)=>`<path d="M${i<6?i*18:536+(i-6)*18} 494l-10 14"/>`).join('')}</g>
-<path d="M320 50 560 210H80z" fill="#23251b"/><path d="M108 210H532V560H108z" fill="#1a1c15"/><path d="M322 346H532V480H322z" fill="url(#g${id})"/><path d="M108 212H318V344H108z" fill="url(#g${id})" opacity=".7"/>
-<path d="M436 92V52h40v66" ${W}/><path d="M320 50 560 210H80zM108 210V560H532V210M108 345H532M108 480H532M320 210V480" ${W}/>
-<path d="M320 62V210M200 130V210M440 130V210M200 130 320 210 440 130" ${T} opacity=".55"/><path d="M228 182h54v28h-54zM288 190h36v20h-36zM255 182v28" ${T}/>
-<path d="M128 332V290h16v22h110v20M144 312q0-16 20-16h90q10 0 10 16v20M150 296v-10h34v10M128 332v8M264 332v8M210 232h62v44h-62zM241 232v44M210 254h62" ${T}/>
-<path d="M344 318q0 20 18 20h74q18 0 18-20v-12H344zM354 306v-28q0-10 10-10h8M492 344V232h-30v112M486 290v10M382 232h46v40h-46z" ${T}/>
-<path d="M150 470v-28q0-10 10-10h96q10 0 10 10v28M162 432v-16q0-8 8-8h76q8 0 8 8v16M150 452h116M286 474v-78M274 396l6-24h14l6 24zM180 366h54v28h-54z" ${T}/>
-<path d="M340 476v-46h120v46M336 430h128M380 430v46M420 430v46M352 430q0 12 10 12h24q10 0 10-12M374 430v-16q0-8 8-8M344 362h112v32H344zM382 362v32M418 362v32M478 476V376h42v100M478 412h42M486 388v12M486 424v14" ${T}/>
-<path d="M140 556v-50q0-10 16-10t16 10v50zM156 496v-16M172 520h60M232 520v-40M532 520H440V480" ${T}/>
-<path d="M108 480v-76h-10v76" ${W}/>
-<g clip-path="url(#c${id})"><g class="scan"><path d="M0-90H640V0H0z" fill="url(#s${id})"/><path d="M0 0H640" stroke="#c1fc00" stroke-width="4"/></g></g><linearGradient id="s${id}" x2="0" y2="1"><stop stop-color="#c1fc00" stop-opacity="0"/><stop offset="1" stop-color="#c1fc00" stop-opacity=".28"/></linearGradient>
-<g class="ants">${[...Array(13)].map(()=>'<ellipse rx="3.400" ry="2" fill="#c1fc00"/>').join('')}</g>
-${[['attic',262,170],['kit',430,428],['door',100,474],['eave',552,206],['pipe',532,520]].map(([n,x,y])=>`<g class="mk ${n}" transform="translate(${x} ${y})"><circle class="r" r="20" fill="none" stroke="#c1fc00" stroke-width="3"/><circle class="r2" r="20" fill="none" stroke="#c1fc00" stroke-width="3"/><circle class="d" r="10" fill="#c1fc00" stroke="#0b0c0a" stroke-width="3"/></g>`).join('')}</svg>`;
-cam1.innerHTML=house('h1');cam2.innerHTML=house('h2');
-sea.innerHTML=['Winter','Spring','Summer','Fall'].map(x=>`<div style="text-align:center"><i class="dot" style="display:block;margin:auto;width:44px;height:44px;border-radius:50%;background:#c1fc00;border:8px solid #12140f"></i><span style="font-size:34px;display:block;margin-top:12px">${x}</span></div>`).join('');
-
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],cl=x=>Math.max(0,Math.min(1,x)),ease=x=>1-Math.pow(1-cl(x),3),io=x=>{x=cl(x);return x*x*(3-2*x)},mix=(a,b,k)=>a+(b-a)*k;
-let L,C,SC;
-window.setup=tm=>{L=Object.fromEntries(tm.lines.map(l=>[l.id,l.start]));const{hook:h,who:w,s1,s2,s3,plans:p,ret:r,end:e}=L;
-C={h0:h-.2,h1:h+1.4,h2:h+2.7,w0:w,w1:w+1.7,w2:w+3.7,a0:s1+.3,a1:s1+.7,a2:s1+2,a3:s1+3.95,b0:s2+.5,b1:s2+2.4,b2:s2+4.4,b3:s2+7,c0:s3+.5,c1:s3+1.3,c2:s3+2.9,c3:s3+3.8,p0:p,p1:p+1.8,p2:p+4.1,p3:p+5.3,p4:p+7.7,r0:r,r1:r+2.6,r2:r+3.4,e0:e-.3,e1:e,e2:e+.95,e3:e+1.7,e4:e+2.4};
-SC=$$('.sc').map(el=>({el,s:el.dataset.s==='0'?-1:L[el.dataset.s]-.45}));SC.forEach((x,i)=>x.e=SC[i+1]?SC[i+1].s:99)};
-const mark=(svg,n,t0,t)=>{const g=$(`#${svg} .${n}`),k=ease((t-t0)/.4);g.style.opacity=t<t0?0:1;g.querySelector('.d').setAttribute('r',10*k);['.r','.r2'].forEach((q,i)=>{const z=((t-t0)/1.5+i/2)%1,c=g.querySelector(q);c.setAttribute('r',10+z*34);c.style.opacity=t<t0?0:(1-z)*.9})};
-const ants=(svg,t,on)=>$$(`#${svg} .ants ellipse`).forEach((a,i)=>{const z=((t*.10+i/13)%1),x=516-z*178;a.setAttribute('cx',x);a.setAttribute('cy',(x<466?426:474)+Math.sin(z*40)*1.2);a.style.opacity=on*(x>462&&x<480?0:1)});
-window.render=t=>{
- SC.forEach((x,i)=>{const a=i?io((t-x.s)/.45):1,vis=t>=x.s&&t<x.e+.45;x.el.style.visibility=vis?'visible':'hidden';x.el.style.opacity=a;x.el.style.background=i?'radial-gradient(70% 90% at 85% 0,#20261a,#0b0c0a 70%)':''});
- $$('[data-i]').forEach(el=>{const k=ease((t-C[el.dataset.i])/.55),o=el.dataset.o?io((t-C[el.dataset.o]+.2)/.2):0;el.style.opacity=k*(1-o);el.style.transform=`translateY(${(1-k)*34}px)`});
- // camera: attic, kitchen, whole house (house coordinates, 640 x 620)
- const A=[262,165,3],K=[428,425,3.1],F=[320,305,1.06],k1=io((t-C.h1+.35)/.9),k2=io((t-C.h2+.3)/1.1),v=[0,1,2].map(i=>mix(mix(A[i],K[i],k1),F[i],k2)),z=v[2]*(1+t*.006);
- cam1.style.cssText+=`;width:640px;height:620px;transform:translate(${mix(640,900,k2)-v[0]*z}px,${mix(300,345,k2)-v[1]*z}px) scale(${z})`;
- $('#h1 .scan').style.opacity=0;sh.style.opacity=1-k2;mark('h1','attic',.2,t);mark('h1','kit',C.h1,t);['door','eave','pipe'].forEach(n=>mark('h1',n,99,t));ants('h1',t,1);
- tr.style.transform=`scale(${1.01+.04*cl((t-L.who)/7)})`;vi.style.transformOrigin='0 30%';vi.style.transform=`scale(${1.12+.05*cl((t-L.s3)/6)})`;he.style.transform=`scale(${1.03+.05*cl((t-L.end)/8)})`;
- const ty=(el,s,a,d)=>el.textContent=s.slice(0,Math.round(s.length*cl((t-a)/d)));const q=L.s1;ty(ty1,'Ants in the kitchen',q+1,1);ty(ty2,'22030',q+2.1,.45);ty(ty3,'(703) 555-0123',q+2.7,.8);
- const m=io((t-q-3.3)/.9),aw=io((t-q-4.8)/.6),pr=t>q+4.3&&t<q+4.5;cur.style.transform=`translate(${mix(1180,960,m)+aw*150}px,${mix(660,545,m)+aw*95}px) scale(${pr?.86:1})`;cur.style.opacity=io((t-q-3.1)/.3);bt.style.transform=`scale(${pr?.97:1})`;bt.textContent=t>q+4.5?'Request sent':'Request my free inspection';bt.style.background=t>q+4.5?'#12140f':'';bt.style.color=t>q+4.5?'#c1fc00':'';
- const s=L.s2,y=mix(40,570,io((t-s-.6)/3.6));$('#h2 .scan').setAttribute('transform',`translate(0 ${y})`);$('#h2 .scan').style.opacity=io((t-s-.5)/.3)*(1-io((t-s-4)/.4));
- mark('h2','attic',s+2.5,t);mark('h2','kit',s+3.3,t);mark('h2','eave',s+7.1,t);mark('h2','door',s+7.5,t);mark('h2','pipe',s+7.9,t);ants('h2',t,io((t-s-4.4)/.4));
- const b=cl((t-L.ret-.4)/3.4);bar.style.width=b*100+'%';$$('.dot').forEach((d,i)=>{const k=ease((b-(i*.25+.1))/.1);d.style.transform=`scale(${.45+.55*k})`;d.style.background=k>.1?'#c1fc00':'#7c8175'});
-};
+let L,C,SH;
+window.setup=(tm,frames)=>{L=Object.fromEntries(tm.lines.map(l=>[l.id,l.start]));const{hook:h,who:w,s1,s2,s3,plans:p,ret:r,end:e}=L;
+// word timings measured from the pauses in the narration
+C={h0:h-.2,h1:h+1.55,h2:h+2.9,w:w-.3,w0:w-.05,w1:w+1.85,w2:w+3.8,w3:w+5.95,s1:s1-.3,a0:s1+.3,a1:s1+.8,a2:s1+2.95,a3:s1+4.15,s2:s2-.3,b0:s2+.9,b1:s2+2.55,b2:s2+4.8,b3:s2+7.55,s3:s3-.3,c1:s3+1.25,c2:s3+3.1,s3e:p-.3,p:p-.3,p0:p,p1:p+1.85,p2:p+4.4,p3:p+5.7,p4:p+8.4,r:r-.3,r0:r,r1:r+3.1,e:e-.35,e0:e-.15,e1:e,e2:e+1,e3:e+1.9,e4:e+2.5};
+// [start, file, focus x%, focus y%, zoom from, zoom to, clip offset, extra dark]
+SH=[[-1,'attic.jpg',50,60,1.12,1.2,0,0],[C.h1-.1,'ant.mp4',50,50,1,1,0,0],[C.h2-.1,'phone.mp4',50,40,1,1,0,0],[C.w,'homes.mp4',50,50,1,1,0,0],[C.s1,'phone.mp4',50,40,1,1,1.7,0],[C.a2-.1,'call.jpg',50,20,1.02,1.1,0,0],[C.s2,'window.jpg',40,35,1.03,1.1,0,0],[C.b1-.1,'kneel.jpg',50,12,1.03,1.12,0,0],[C.b2-.1,'redants.mp4',50,50,1,1,0,0],[C.b3-.1,'door.jpg',40,25,1.04,1.13,0,0],[C.s3,'clipboard.jpg',55,40,1.03,1.1,0,0],[C.c2-.1,'visit',50,20,1.03,1.1,0,0],[C.p,'street.mp4',50,50,1,1,0,0],[C.p1-.1,'family.jpg',50,66,1.04,1.1,0,0],[C.p2-.1,'sink.mp4',50,50,1,1,0,0],[C.p3-.1,'mosquito.jpg',60,45,1.03,1.12,0,0],[C.p4-.1,'chefs.mp4',50,50,1,1,0,0],[C.r,'yard.jpg',50,60,1.03,1.12,0,.18],[C.e,'homes.mp4',50,50,1,1,3.4,.62]]
+.map(([s,f,x,y,z0,z1,o,d],i,a)=>{const el=new Image();el.className='bg';el.style.objectPosition=`${x}% ${y}%`;el.style.transformOrigin=`${x}% ${y}%`;const v=f.endsWith('mp4')&&f.slice(0,-4);if(!v)el.src=f==='visit'?'../public/assets/visit.jpg':'footage/'+f;if(v==='homes')el.style.filter='brightness(1.22) saturate(1.1)';bgs.append(el);return{el,s,v,z0,z1,o,d,e:a[i+1]?a[i+1][0]:60,n:v&&frames.count[v],dir:frames.dir}})};
+const ring=(el,x,y,a,b,t)=>{const k=ease((t-a)/.45),o=io((t-b)/.2);el.style.left=x+'px';el.style.top=y+'px';el.style.opacity=k*(1-o);el.style.transform=`scale(${mix(1.9,1+.04*Math.sin((t-a)*5),k)})`};
+window.render=async t=>{
+ const wait=[];let dark=0;
+ SH.forEach((x,i)=>{const a=i?io((t-x.s)/.3):1,vis=t>=x.s&&t<x.e+.3;x.el.style.visibility=vis?'visible':'hidden';if(!vis)return;x.el.style.opacity=a;dark=mix(dark,x.d,a);x.el.style.transform=`scale(${mix(x.z0,x.z1,(t-x.s)/(x.e-x.s+.3))})`;
+  if(x.v){const n=Math.min(x.n,Math.max(1,1+Math.round((t-x.s+x.o)*30))),u=`${x.dir}/${x.v}/${String(n).padStart(4,'0')}.jpg`;if(x.u!==u){x.u=u;x.el.src=u;wait.push(x.el.decode())}}});
+ const w1=io((t-C.w1+.2)/.5)*(1-io((t-C.s1)/.3));shade.style.opacity=Math.max(dark,w1*.72);
+ // torch beam moving through the attic
+ const A=1-io((t-C.h1+.1)/.3);lamp.style.opacity=A;lamp.style.background=`radial-gradient(430px 380px at ${mix(380,820,io(t/1.9))}px ${300+50*Math.sin(t*2.2)}px,#0a080000,#060503b8 75%)`;
+ g.style.opacity=1-io((t-C.e)/.3);
+ $$('[data-i]').forEach(el=>{const k=ease((t-C[el.dataset.i])/.45),o=el.dataset.o?io((t-C[el.dataset.o]+.12)/.16):0;el.style.opacity=k*(1-o);el.style.transform=`translateY(${(1-k)*26}px)`});
+ tr.style.transform=`scale(${1.01+.05*cl((t-C.w1)/6)})`;
+ [[n1,-1],[n2,C.s2],[n3,C.s3]].forEach(([e,s])=>e.classList.toggle('on',t>=s));
+ const ty=(el,s,a,d)=>el.textContent=s.slice(0,Math.round(s.length*cl((t-a)/d)));ty(ty1,'Ants in the kitchen',C.a0+.3,.9);ty(ty2,'22030',C.a0+1.25,.4);const q=t>C.a0+2;bt.textContent=q?'Request sent':'Request my inspection';bt.style.background=q?'#12140f':'';bt.style.color=q?'#c1fc00':'';
+ ring(k2,760,330,C.b2+.35,C.b3-.2,t);ring(k3,455,350,C.b3+.35,C.s3-.2,t);
+ await Promise.all(wait)};
 </script>
