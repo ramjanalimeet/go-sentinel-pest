@@ -49,7 +49,8 @@
 
     <section data-view="customers" hidden>
       <label class="find"><span class="sr">Search customers</span><input id="cq" type="search" placeholder="Search by name, phone, email or ZIP" autocomplete="off"></label>
-      <div class="card" id="people"></div>
+      <div class="card"><div class="chead"><div><h2>Customer portal</h2><p id="m-sum"></p></div><button type="button" class="btn" id="m-add"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /> <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" /></svg>Give access</button></div><div id="members"></div></div>
+      <h2 class="h">Everyone who sent a request</h2><div class="card" id="people"></div>
     </section>
 
     <section data-view="analytics" hidden>
@@ -59,6 +60,7 @@
   </main>
 </div>
 
+<template id="i-key"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /> <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" /></svg></template>
 <template id="i-phone"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" /></svg></template><template id="i-mail"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /><rect x="2" y="4" width="20" height="16" rx="2" /></svg></template><template id="i-pin"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" /></svg></template>
 <dialog id="d" aria-labelledby="d-name"><div class="panel">
   <div class="ptop"><p id="d-no"></p><button type="button" class="x" id="d-x" aria-label="Close"></button></div>
@@ -68,7 +70,7 @@
   <div class="visit"><label>Visit date<input type="date" id="d-date"></label><label>Time<select id="d-time"><option>Any time</option><option>Morning</option><option>Afternoon</option></select></label></div><p id="d-msg" role="status"></p>
   <dl id="d-info"></dl>
   <label for="d-notes">Team notes</label><textarea id="d-notes" rows="4" maxlength="5000" placeholder="Only your team sees this"></textarea>
-  <div class="save"><button type="button" class="btn" id="d-save">Save notes</button><button type="button" class="btn ghost" id="d-edit">Edit details</button></div>
+  <div class="save"><button type="button" class="btn" id="d-save">Save notes</button><button type="button" class="btn ghost" id="d-edit">Edit details</button><button type="button" class="btn ghost" id="d-portal">Portal access</button></div>
   <button type="button" class="del" id="d-del">Delete this booking</button>
 </div></dialog>
 <dialog id="f" aria-labelledby="f-t"><form class="panel" id="fform">
@@ -83,6 +85,21 @@
   <label class="tick"><input type="checkbox" name="founding" value="yes">Founding Member offer (Shield 365 and Total Defense only)</label>
   <p id="f-msg" role="status"></p><button class="btn" id="f-save">Save booking</button>
 </form></dialog>
+<dialog id="m" aria-labelledby="m-t"><div class="panel">
+  <div class="ptop"><h2 id="m-t"></h2><button type="button" class="x" id="m-x" aria-label="Close"></button></div>
+  <div class="code" id="m-code" hidden><p>Access code for <b id="m-who"></b></p><strong id="m-new"></strong><p>It is shown only once, so send it now.</p><div class="acts"><button type="button" class="btn" id="m-copy">Copy message</button><a class="btn ghost" id="m-sms">Text</a><a class="btn ghost" id="m-mail">Email</a></div></div>
+  <form id="mform">
+    <label>Full name<input name="name" maxlength="200" autocomplete="off" required></label>
+    <div class="pairs"><label>Phone number<input name="phone" type="tel" pattern="[0-9+\(\)\-. ]{10,}" title="Phone number with area code" autocomplete="off" required></label><label>ZIP code<input name="zip" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" title="5-digit ZIP code" autocomplete="off" required></label></div>
+    <label>Email <small>(optional)</small><input name="email" type="email" maxlength="200" autocomplete="off"></label>
+    <div class="pairs"><label>Plan<select name="plan" required><option value="">Choose a plan</option><option>Essentials</option><option>Shield 365</option><option>Total Defense</option><option>Yard Defense</option><option>Strike Response</option><option>Commercial Shield</option><option>Commercial Strike</option><option>Outdoor Defense</option></select></label><label>Plan status<select name="status"><option>Active</option><option>Paused</option></select></label>
+    <label>Price the customer pays<input name="price" maxlength="80" autocomplete="off" placeholder="$55 a month"></label><label>Customer since <small>(optional)</small><input name="started" type="date"></label></div>
+    <label class="tick"><input type="checkbox" name="founding" value="yes">Founding Member (Shield 365 and Total Defense only)</label>
+    <label>Note for the customer <small>(optional, they see this)</small><textarea name="message" rows="2" maxlength="1000"></textarea></label>
+    <p id="m-msg" role="status"></p><button class="btn" id="m-save"></button>
+  </form>
+  <div id="m-more"><p id="m-seen"></p><div class="acts"><button type="button" class="btn ghost" id="m-reset">Make a new code</button></div><button type="button" class="del" id="m-del">Remove portal access</button></div>
+</div></dialog>
 <div id="toast" role="status"></div>
 <script src="/dashboard/dashboard.js"></script>
 </body>

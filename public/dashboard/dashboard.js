@@ -1,9 +1,9 @@
 {
 const $ = id => document.getElementById(id), STATUSES = ["New", "Contacted", "Scheduled", "Completed", "Cancelled"];
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
-let newest = 0, span = 30, editing = null, rows = [], more = false, status = "", open = null, asked = 0, timer;
+let team = [], who = null, newest = 0, span = 30, editing = null, rows = [], more = false, status = "", open = null, asked = 0, timer;
 
-const show = inside => { $("login").hidden = inside; $("app").hidden = !inside; if (!inside) { rows = []; ["tiles", "latest", "ahead", "list", "cal", "people", "by-plan", "by-pest", "by-zip", "by-status", "days"].forEach(i => $(i).replaceChildren()); newest = 0; for (const x of ["d", "f"]) if ($(x).open) $(x).close(); $("fform").reset(); toast(""); $("pw").focus(); } };
+const show = inside => { $("login").hidden = inside; $("app").hidden = !inside; if (!inside) { rows = []; ["tiles", "latest", "ahead", "list", "cal", "people", "members", "m-new", "by-plan", "by-pest", "by-zip", "by-status", "days"].forEach(i => $(i).replaceChildren()); newest = 0; team = []; for (const x of ["d", "f", "m"]) if ($(x).open) $(x).close(); $("fform").reset(); $("mform").reset(); toast(""); $("pw").focus(); } };
 let hide;
 // A short message at the bottom of the screen, with an optional button
 const toast = (text, label, go) => {
@@ -114,13 +114,22 @@ const calendar = async () => {
 
 let askedC = 0;
 const customers = async () => {
-  const n = ++askedC, r = await call("/api/customers?" + new URLSearchParams({q: $("cq").value}));
+  const n = ++askedC, [r, t] = await Promise.all([call("/api/customers?" + new URLSearchParams({q: $("cq").value})), call("/api/members")]);
   if (n !== askedC) return;
+  team = t.members; const find = $("cq").value.trim().toLowerCase(), hit = team.filter(m => [m.name, m.phone, m.email, m.zip, m.plan].some(v => v.toLowerCase().includes(find)));
+  $("m-sum").textContent = team.length ? team.length + (team.length === 1 ? " customer can sign in" : " customers can sign in") : "Let a customer see their plan and visits online";
+  $("members").replaceChildren(...(hit.length ? hit.map(m => {
+    const e = el("div", undefined, "item"), a = el("div"), b = el("div"), acts = el("div", undefined, "racts"), name = el("button", m.name, "name"); name.type = "button"; name.onclick = () => access(m);
+    a.append(name, el("small", m.phone)); b.append(el("b", m.plan), el("small", m.last_login ? "Last signed in " + ago(m.last_login).replace("Just", "just") : "Hasn't signed in yet"));
+    acts.append(act(telOf(m), "i-phone", "Call " + m.name)); if (m.email) acts.append(act(mailOf(m), "i-mail", "Email " + m.name));
+    e.append(a, b, el("span", m.status, "st " + (m.status === "Active" ? "Completed" : "Contacted")), acts); return e;
+  }) : [find ? empty("Nobody matches", "No portal customer fits that search.") : empty("Nobody has access yet", "Press Give access to add a customer and get their sign-in code.")]));
   $("people").replaceChildren(...(r.customers.length ? r.customers.map(c => {
     const e = el("div", undefined, "item"), a = el("div"), b = el("div"), acts = el("div", undefined, "racts"), name = el("button", c.name, "name"); name.type = "button";
     name.onclick = () => { status = ""; $("q").value = c.phone; location.hash = "bookings"; };
     a.append(name, el("small", c.email || "No email")); b.append(el("b", c.phone)); const z = el("small"); z.append(copy("i-pin"), c.zip + " \u00b7 Last request " + ago(c.created_at).replace("Just", "just")); b.append(z);
     acts.append(act(telOf(c), "i-phone", "Call " + c.name)); if (c.email) acts.append(act(mailOf(c), "i-mail", "Email " + c.name));
+    const k = el("button", undefined, "round"); k.type = "button"; k.title = "Portal access"; k.setAttribute("aria-label", "Portal access for " + c.name); k.append(copy("i-key")); k.onclick = () => portal(c); acts.append(k);
     e.append(a, b, el("span", c.total + (c.total === 1 ? " request" : " requests"), "st"), acts); return e;
   }) : [$("cq").value.trim() ? empty("Nobody matches", "Try another name, phone or ZIP.") : empty("No customers yet", "People who send a request will appear here.")]));
 };
@@ -216,6 +225,55 @@ $("f-x").onclick = () => { if (drop()) $("f").close(); };
 $("f").onclick = e => { if (e.target === $("f") && drop()) $("f").close(); };
 $("f").oncancel = e => { if (!drop()) e.preventDefault(); };
 $("add").onclick = () => edit(null);
+
+// Customer portal access
+const mf = $("mform"), M = mf.elements; let mBefore = "", auto = "";
+const PRICE = {"Essentials": "$45 a month", "Shield 365": "$55 a month", "Total Defense": "$99 a month"}, DEAL = {"Shield 365": "$49.50 a month for the first 12 months", "Total Defense": "$89.10 a month for the first 12 months"};
+const mState = () => JSON.stringify([...new FormData(mf)]), key10 = s => s.replace(/\D/g, "").slice(-10);
+// Fills in the standard price until someone types their own
+const price = () => { const p = (M.founding.checked && DEAL[M.plan.value]) || PRICE[M.plan.value] || ""; if (M.price.value === auto) M.price.value = p; auto = p; };
+M.plan.onchange = price; M.founding.onchange = price;
+const access = (m, start = {}) => {
+  who = m; toast(""); mf.reset(); $("m-msg").textContent = ""; $("m-code").hidden = true; $("m-new").textContent = ""; $("m-more").hidden = !m;
+  $("m-t").textContent = m ? "Portal access" : "Give portal access"; $("m-save").textContent = m ? "Save changes" : "Save and make a code";
+  const v = m || start; for (const k of ["name", "phone", "zip", "email", "plan", "status", "price", "started", "message"]) if (v[k] && v[k] !== "Not sure") M[k].value = v[k];
+  M.founding.checked = !!v.founding; auto = ""; if (m) auto = (m.founding && DEAL[m.plan]) || PRICE[m.plan] || ""; else price();
+  $("m-seen").textContent = m ? m.last_login ? "Last signed in " + new Date(m.last_login).toLocaleString("en-US", {dateStyle: "medium", timeStyle: "short"}) : "Hasn't signed in yet" : "";
+  mBefore = mState(); if (!$("m").open) $("m").showModal(); $("m").scrollTop = 0;
+};
+const code = (m, c) => {
+  access(m); const text = `Hi ${m.name.split(/\s+/)[0]}, you can now see your Sentinel Pest Control plan and visits online.\n\n${location.origin}/customer-portal/\nPhone: ${m.phone}\nAccess code: ${c}`;
+  $("m-who").textContent = m.name; $("m-new").textContent = c; $("m-code").hidden = false; $("m-copy").textContent = "Copy message"; $("m-copy").focus({preventScroll: true});
+  $("m-copy").onclick = async () => { try { await navigator.clipboard.writeText(text); $("m-copy").textContent = "Copied"; } catch { $("m-msg").textContent = "Couldn't copy. Please write the code down."; } };
+  $("m-sms").href = telOf(m).replace("tel:", "sms:") + "?&body=" + encodeURIComponent(text); $("m-mail").hidden = !m.email; $("m-mail").href = mailOf(m) + "?subject=" + encodeURIComponent("Your Sentinel customer portal") + "&body=" + encodeURIComponent(text);
+};
+// Opens this person's access, or starts it with the details we have
+const portal = async b => {
+  try { team = (await call("/api/members")).members; } catch (e) { toast(e.message); return; }
+  const m = team.find(x => key10(x.phone) === key10(b.phone));
+  access(m || null, {name: b.name, phone: b.phone, email: b.email, zip: b.zip, plan: b.plan, founding: b.founding});
+};
+mf.onsubmit = async e => {
+  e.preventDefault(); const d = Object.fromEntries(new FormData(mf)), m = who; d.founding = d.founding || ""; $("m-save").disabled = true; $("m-msg").textContent = "";
+  try { const r = await call("/api/members" + (m ? "/" + m.id : ""), m ? "PATCH" : "POST", d); if (r.code) code(r.member, r.code); else { const keep = !$("m-code").hidden; who = r.member; mBefore = mState(); if (!keep) $("m").close(); toast("Saved for " + r.member.name); } refresh(); }
+  catch (x) { $("m-msg").textContent = x.message; }
+  $("m-save").disabled = false;
+};
+$("m-reset").onclick = async () => {
+  if (mState() !== mBefore) { $("m-msg").textContent = "Save your changes first."; return; }
+  if (!confirm(`Make a new code for ${who.name}? The old one stops working and they are signed out.`)) return;
+  try { const r = await call(`/api/members/${who.id}/code`, "POST"); code(r.member, r.code); } catch (e) { $("m-msg").textContent = e.message; }
+};
+$("m-del").onclick = async () => {
+  if (!confirm(`Remove portal access for ${who.name}? Their bookings stay.`)) return;
+  try { await call("/api/members/" + who.id, "DELETE"); mBefore = mState(); $("m").close(); toast(who.name + " can no longer sign in"); refresh(); } catch (e) { $("m-msg").textContent = e.message; }
+};
+const mDrop = () => mState() === mBefore || confirm("Close without saving?");
+$("m-x").onclick = () => { if (mDrop()) $("m").close(); };
+$("m").onclick = e => { if (e.target === $("m") && mDrop()) $("m").close(); };
+$("m").oncancel = e => { if (!mDrop()) e.preventDefault(); };
+$("m-add").onclick = () => access(null);
+$("d-portal").onclick = () => { if (leave()) { $("d-notes").value = open.notes; const b = open; $("d").close(); portal(b); } };
 $("eye").onclick = () => { const on = $("pw").type === "password"; $("pw").type = on ? "text" : "password"; $("eye").textContent = on ? "Hide" : "Show"; $("eye").setAttribute("aria-pressed", on); };
 $("range").onclick = e => { const n = +e.target.dataset.n; if (!n) return; span = n; $("range").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.n === n)); refresh(); };
 const typed = () => { clearTimeout(timer); timer = setTimeout(refresh, 250); };
@@ -230,9 +288,9 @@ const poll = async () => {
   try {
     const r = await call("/api/bookings"), top = r.bookings[0]; badge(r.counts.New || 0);
     const fresh = newest ? r.bookings.filter(b => b.id > newest) : []; newest = Math.max(newest, top?.id || 0);
-    if (fresh.length) toast(fresh.length === 1 ? "New booking from " + top.name : fresh.length + " new bookings", "Open", () => { if (!$("d").open && !$("f").open) detail(top); });
+    if (fresh.length) toast(fresh.length === 1 ? "New booking from " + top.name : fresh.length + " new bookings", "Open", () => { if (!$("d").open && !$("f").open && !$("m").open) detail(top); });
   } catch { return; }
-  if (!$("d").open && !$("f").open && document.activeElement?.tagName !== "SELECT" && rows.length <= 50) refresh();
+  if (!$("d").open && !$("f").open && !$("m").open && document.activeElement?.tagName !== "SELECT" && rows.length <= 50) refresh();
 };
 setInterval(poll, 30000); document.addEventListener("visibilitychange", poll);
 go();

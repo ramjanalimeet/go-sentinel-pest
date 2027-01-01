@@ -1,7 +1,7 @@
 // Booking API. Needs the D1 binding DB and the secret DASHBOARD_PASSWORD.
 const PLANS = ["Not sure", "Essentials", "Shield 365", "Total Defense", "Yard Defense", "Strike Response", "Commercial Shield", "Commercial Strike", "Outdoor Defense"];
 const TIMES = ["Any time", "Morning", "Afternoon"], STATUSES = ["New", "Contacted", "Scheduled", "Completed", "Cancelled"];
-const COOKIE = "__Host-sentinel", DAYS = 7, enc = new TextEncoder();
+const COOKIE = "__Host-sentinel", DAYS = 7, PORTAL = "__Host-sentinel-portal", PORTAL_DAYS = 30, enc = new TextEncoder();
 
 const json = (data, status = 200, headers = {}) => Response.json(data, {status, headers: {"Cache-Control": "no-store", ...headers}});
 const fail = (status, error) => json({error}, status);
@@ -11,7 +11,7 @@ const sign = async (secret, text) => {
   return hex(await crypto.subtle.sign("HMAC", key, enc.encode(text)));
 };
 const same = (a, b) => { a = enc.encode(a); b = enc.encode(b); return a.byteLength === b.byteLength && crypto.subtle.timingSafeEqual(a, b); };
-const cookie = (value, age) => ({"Set-Cookie": `${COOKIE}=${value}; Path=/; Max-Age=${age}; HttpOnly; Secure; SameSite=Strict`});
+const cookie = (value, age, name = COOKIE) => ({"Set-Cookie": `${name}=${value}; Path=/; Max-Age=${age}; HttpOnly; Secure; SameSite=Strict`});
 
 const loggedIn = async (request, secret) => {
   const m = new RegExp(`(?:^|;\\s*)${COOKIE}=(\\d+)\\.([0-9a-f]{64})(?:;|$)`).exec(request.headers.get("Cookie") || "");
@@ -19,10 +19,10 @@ const loggedIn = async (request, secret) => {
 };
 
 // Records an attempt and says whether this visitor has made too many. Addresses are stored hashed.
-const tooMany = async (request, env, kind, max, minutes) => {
+const tooMany = async (request, env, kind, max, minutes, about) => {
   let ip = request.headers.get("CF-Connecting-IP") || "local";
   if (ip.includes(":")) ip = ip.split(":").slice(0, 4).join(":");
-  const who = (await sign(env.DASHBOARD_PASSWORD, "ip " + ip)).slice(0, 24), now = Date.now();
+  const who = (await sign(env.DASHBOARD_PASSWORD, about || "ip " + ip)).slice(0, 24), now = Date.now();
   const r = await env.DB.batch([
     env.DB.prepare("DELETE FROM hits WHERE at < ?").bind(now - 864e5),
     env.DB.prepare("INSERT INTO hits (kind, who, at) VALUES (?, ?, ?)").bind(kind, who, now),
@@ -146,6 +146,82 @@ const change = async (request, env, id) => {
   return r ? json({booking: r}) : fail(404, "That booking no longer exists.");
 };
 
+/* ---------- customer portal ---------- */
+const LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", last10 = s => String(s).replace(/\D/g, "").slice(-10);
+const DIGITS = "substr(replace(replace(replace(replace(replace(replace(phone, '(', ''), ')', ''), '-', ''), ' ', ''), '.', ''), '+', ''), -10)";
+const hashed = async (salt, code) => hex(await crypto.subtle.digest("SHA-256", enc.encode(salt + ":" + code)));
+// Six letters and numbers, leaving out the ones that look alike
+const newCode = async () => {
+  let code = "";
+  while (code.length < 6) for (const x of crypto.getRandomValues(new Uint8Array(12))) if (x < 248 && code.length < 6) code += LETTERS[x % 31];
+  const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
+  return {code, salt, hash: await hashed(salt, code)};
+};
+const shown = ({salt, code, digits, ...m}) => m;
+
+const portalLogin = async (request, env) => {
+  const d = await body(request) || {}, digits = last10(typeof d.phone === "string" ? d.phone : ""), code = typeof d.code === "string" ? d.code.toUpperCase().replace(/[^A-Z0-9]/g, "") : "";
+  if (digits.length < 10 || !code) return fail(400, "Please enter your phone number and access code.");
+  const here = await tooMany(request, env, "portal", 10, 15), phone = await tooMany(request, env, "portal", 20, 60, "phone " + digits);
+  if (here.over || phone.over) return fail(429, "Too many attempts. Please wait a while and try again, or call us.");
+  const m = await env.DB.prepare("SELECT * FROM members WHERE digits = ?").bind(digits).first();
+  if (!same(await hashed(m?.salt || "none", code), m?.code || "")) return fail(401, "That phone number and access code don't match. Check both, or call us for a new code.");
+  await here.clear(); await phone.clear();
+  await env.DB.prepare("UPDATE members SET last_login = ? WHERE id = ?").bind(Date.now(), m.id).run();
+  const until = Date.now() + PORTAL_DAYS * 864e5;
+  return json({ok: true}, 200, cookie(`${m.id}.${until}.${await sign(env.DASHBOARD_PASSWORD, `portal ${m.id} ${until} ${m.salt}`)}`, PORTAL_DAYS * 86400, PORTAL));
+};
+const member = async (request, env) => {
+  const c = new RegExp(`(?:^|;\\s*)${PORTAL}=(\\d{1,15})\\.(\\d{1,15})\\.([0-9a-f]{64})(?:;|$)`).exec(request.headers.get("Cookie") || "");
+  if (!c || +c[2] < Date.now()) return null;
+  const m = await env.DB.prepare("SELECT * FROM members WHERE id = ?").bind(+c[1]).first();
+  return m && same(c[3], await sign(env.DASHBOARD_PASSWORD, `portal ${m.id} ${c[2]} ${m.salt}`)) ? m : null;
+};
+// Only what the customer may see. Team notes and messages never leave the dashboard.
+const portalHome = async (m, env) => {
+  const {results} = await env.DB.prepare(`SELECT id, created_at, status, plan, pest, preferred_date date, preferred_time time FROM bookings WHERE ${DIGITS} = ? ORDER BY id DESC LIMIT 50`).bind(m.digits).all();
+  return json({name: m.name, phone: m.phone, email: m.email, zip: m.zip, plan: m.plan, founding: m.founding, price: m.price, started: m.started, status: m.status, message: m.message, visits: results});
+};
+const portalRequest = async (request, m, env) => {
+  const d = await body(request) || {}, {b, error} = check({name: m.name, phone: m.phone, email: m.email, zip: m.zip, plan: m.plan, pest: d.pest, date: d.date, time: d.time, comments: "From the customer portal. " + (typeof d.comments === "string" ? d.comments : "")});
+  if (error) return fail(400, error);
+  if ((await tooMany(request, env, "portal-visit", 5, 60, "member " + m.id)).over) return fail(429, "You've sent several requests already. Please call us if it's urgent.");
+  return json({ok: true, id: (await insert(env, b, "New")).id}, 201);
+};
+
+// The team's side: who can sign in, and what their plan is
+const checkMember = d => {
+  const {b, error} = check({...d, pest: "", date: d.started, time: "", comments: ""});
+  if (error) return {error};
+  if (b.plan === "Not sure") return {error: "Please choose the customer's plan."};
+  const s = (k, max) => typeof d[k] === "string" ? d[k].trim().slice(0, max) : "";
+  return {m: {digits: last10(b.phone), name: b.name, phone: b.phone, email: b.email, zip: b.zip, plan: b.plan, founding: b.founding, price: s("price", 80), started: b.date, status: d.status === "Paused" ? "Paused" : "Active", message: s("message", 1000)}};
+};
+const taken = (env, digits, id) => env.DB.prepare("SELECT id FROM members WHERE digits = ? AND id <> ?").bind(digits, id).first();
+const TAKEN = "A customer with this phone number already has portal access.";
+const members = async (request, env, id, action) => {
+  const method = request.method, now = Date.now();
+  if (!id && method === "GET") return json({members: (await env.DB.prepare("SELECT * FROM members ORDER BY name COLLATE NOCASE LIMIT 2000").all()).results.map(shown)});
+  if (id && action === "code" && method === "POST") {
+    const c = await newCode(), r = await env.DB.prepare("UPDATE members SET salt = ?, code = ?, updated_at = ? WHERE id = ? RETURNING *").bind(c.salt, c.hash, now, id).first();
+    return r ? json({member: shown(r), code: c.code}) : fail(404, "That customer no longer has portal access.");
+  }
+  if (action) return fail(404, "Not found.");
+  if (id && method === "DELETE") return (await env.DB.prepare("DELETE FROM members WHERE id = ?").bind(id).run()).meta.changes ? json({ok: true}) : fail(404, "That customer no longer has portal access.");
+  if (id ? method !== "PATCH" : method !== "POST") return fail(404, "Not found.");
+  const {m, error} = checkMember(await body(request) || {});
+  if (error) return fail(400, error);
+  if (await taken(env, m.digits, id || 0)) return fail(409, TAKEN);
+  const cols = Object.keys(m), vals = Object.values(m);
+  if (id) {
+    const r = await env.DB.prepare(`UPDATE members SET ${cols.map(c => c + " = ?").join(", ")}, updated_at = ? WHERE id = ? RETURNING *`).bind(...vals, now, id).first();
+    return r ? json({member: shown(r)}) : fail(404, "That customer no longer has portal access.");
+  }
+  const c = await newCode();
+  const r = await env.DB.prepare(`INSERT INTO members (${cols.join(", ")}, salt, code, created_at, updated_at) VALUES (${cols.map(() => "?").join(", ")}, ?, ?, ?, ?) RETURNING *`).bind(...vals, c.salt, c.hash, now, now).first();
+  return json({member: shown(r), code: c.code}, 201);
+};
+
 const route = async (request, env, url) => {
   const path = url.pathname, method = request.method;
   if (!env.DB || !env.DASHBOARD_PASSWORD) return fail(503, "Booking isn't set up yet.");
@@ -153,6 +229,15 @@ const route = async (request, env, url) => {
   if (path === "/api/bookings" && method === "POST") return create(request, env);
   if (path === "/api/login" && method === "POST") return login(request, env);
   if (path === "/api/logout" && method === "POST") return json({ok: true}, 200, cookie("", 0));
+  if (path.startsWith("/api/portal/")) {
+    if (path === "/api/portal/login" && method === "POST") return portalLogin(request, env);
+    if (path === "/api/portal/logout" && method === "POST") return json({ok: true}, 200, cookie("", 0, PORTAL));
+    const m = await member(request, env);
+    if (!m) return fail(401, "Please sign in.");
+    if (path === "/api/portal/me" && method === "GET") return portalHome(m, env);
+    if (path === "/api/portal/visit" && method === "POST") return portalRequest(request, m, env);
+    return fail(404, "Not found.");
+  }
   if (!await loggedIn(request, env.DASHBOARD_PASSWORD)) return fail(401, "Please log in.");
   if (path === "/api/bookings" && method === "GET") return list(url, env);
   if (path === "/api/bookings/new" && method === "POST") return add(request, env);
@@ -160,6 +245,8 @@ const route = async (request, env, url) => {
   if (path === "/api/calendar" && method === "GET") return calendar(url, env);
   if (path === "/api/customers" && method === "GET") return customers(url, env);
   if (path === "/api/bookings.csv" && method === "GET") return csv(env);
+  const who = /^\/api\/members(?:\/(\d{1,15})(?:\/(code))?)?$/.exec(path);
+  if (who) return members(request, env, +who[1] || 0, who[2]);
   const id = /^\/api\/bookings\/(\d{1,15})$/.exec(path)?.[1];
   if (id && method === "PATCH") return change(request, env, +id);
   if (id && method === "DELETE") return (await env.DB.prepare("DELETE FROM bookings WHERE id = ?").bind(+id).run()).meta.changes ? json({ok: true}) : fail(404, "That booking no longer exists.");

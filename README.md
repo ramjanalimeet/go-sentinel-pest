@@ -2,7 +2,7 @@
 
 Static site. The pages are generated: edit `build.mjs`, run `node build.mjs`, and commit `public/`. Cloudflare deploys `public/` with `npx wrangler deploy`.
 
-- `public/config.js`: form copy by email, portal link, reviews. The phone number and email are also set at the top of `build.mjs`.
+- `public/config.js`: form copy by email, reviews. The phone number and email are also set at the top of `build.mjs`.
 - `build.mjs`: all page text, prices, header and footer
 - `public/app.js`: booking pop-up, form and optional links
 - `public/styles.css`: design
@@ -17,7 +17,11 @@ Every request, from the pop-up or the form page, is saved to a Cloudflare D1 dat
 - `migrations/` holds the database tables.
 - To get an email for each request as well, set `formEndpoint` in `config.js`.
 
-If this site replaces the current one, also set a direct `portalUrl` link.
+## Customer portal
+
+Customers sign in at `/customer-portal/` with their phone number and a six-character access code, and see their plan, visits and details. The team creates each login in the dashboard, under Customers or from a booking. A code is shown once and stored hashed, so a lost one is replaced with a new one.
+
+Visits come from bookings with the same phone number. Team notes are never sent to the portal. The page is in `build.mjs`, with `public/portal.js` and `public/portal.css`.
 
 The home page video is made from `video/`: `voice.py` records the narration and writes `timing.json`, `video.html` holds the scenes, and `node render.js voice.wav out.mp4` renders it. `worker.js` serves the video in parts, which Safari needs.
 

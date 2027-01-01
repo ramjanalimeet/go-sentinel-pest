@@ -2,8 +2,6 @@
 const S = window.SITE || {}, $ = id => document.getElementById(id), all = q => document.querySelectorAll(q);
 const el = (tag, text) => { const e = document.createElement(tag); if (text) e.textContent = text; return e; };
 
-const link = (q, url) => { if (url) all(q).forEach(a => { a.href = url; a.hidden = false; }); };
-link("[data-portal]", S.portalUrl);
 if (S.reviews?.length && $("reviews")) {
   $("reviews").hidden = false;
   for (const r of S.reviews) { const q = el("blockquote", r.text); q.append(el("cite", [r.name, r.source].filter(Boolean).join(", "))); $("rev").append(q); }

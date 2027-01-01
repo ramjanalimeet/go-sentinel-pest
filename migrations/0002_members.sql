@@ -1,0 +1,3 @@
+-- Customers who can sign in to the customer portal. Their visits come from bookings with the same phone number.
+-- The access code is stored hashed. A new salt signs the customer out everywhere.
+CREATE TABLE IF NOT EXISTS members (id INTEGER PRIMARY KEY AUTOINCREMENT, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, digits TEXT NOT NULL UNIQUE, name TEXT NOT NULL, phone TEXT NOT NULL, email TEXT NOT NULL DEFAULT '', zip TEXT NOT NULL, plan TEXT NOT NULL, founding INTEGER NOT NULL DEFAULT 0, price TEXT NOT NULL DEFAULT '', started TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'Active', message TEXT NOT NULL DEFAULT '', salt TEXT NOT NULL, code TEXT NOT NULL, last_login INTEGER NOT NULL DEFAULT 0);
