@@ -21,7 +21,7 @@ Every request, from the pop-up or the form page, is saved to a Cloudflare D1 dat
 
 Customers sign in at `/customer-portal/` with their phone number and a six-character access code, and see their plan, visits and details. The team creates each login in the dashboard, under Customers or from a booking. A code is shown once and stored hashed, so a lost one is replaced with a new one.
 
-Visits come from bookings with the same phone number. Team notes are never sent to the portal. The page is in `build.mjs`, with `public/portal.js` and `public/portal.css`.
+Visits come from bookings with the same phone number. Team notes are never sent to the portal. "Pay my bill" opens the GorillaDesk portal widget, using the account in `billing` in `config.js`. The page is in `build.mjs`, with `public/portal.js` and `public/portal.css`.
 
 The home page video is made from `video/`: `voice.py` records the narration and writes `timing.json`, `video.html` holds the scenes, and `node render.js voice.wav out.mp4` renders it. `worker.js` serves the video in parts, which Safari needs.
 

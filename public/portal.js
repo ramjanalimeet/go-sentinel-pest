@@ -47,6 +47,28 @@ $("pvisit").onsubmit = async e => {
   catch (x) { if (x.status === 401) { show(false); $("p-msg").textContent = "Please sign in again."; } else $("p-sent").textContent = x.message; }
   b.disabled = false;
 };
+// Billing is GorillaDesk's own portal, opened over this page. Nothing loads from them until someone asks for it.
+const pays = document.querySelectorAll("[data-pay]"), BILLING = window.SITE?.billing;
+let billing;
+const openBilling = () => billing ||= new Promise((ok, no) => {
+  const late = setTimeout(() => no(new Error("late")), 25000);
+  addEventListener("message", e => {
+    const w = $("gorilladesk-portal-widget-main");
+    if (e.origin === "https://portal-embed-v3.gorilladesk.com" && w && e.source === w.contentWindow && e.data?.type === "main-portal-ready") { clearTimeout(late); ok(); }
+  });
+  window._gorilla = {account_id: BILLING, loaded: true, chatbot: false};
+  const s = el("script"); s.async = true; s.src = "https://app.gorilladesk.com/js/portal/portal.js"; s.onerror = () => { clearTimeout(late); no(new Error("blocked")); }; document.head.append(s);
+});
+pays.forEach(b => {
+  const box = b.closest(".ppay"), msg = box.querySelector(".paymsg"); if (!BILLING) { box.hidden = true; return; }
+  b.onclick = async () => {
+    pays.forEach(x => { x.disabled = true; }); msg.textContent = "Opening billing...";
+    try { await openBilling(); window.GorillaDesk("showPortal"); msg.textContent = ""; }
+    catch { msg.textContent = "Billing didn't open. Reload the page to try again, or call " + PHONE + "."; }
+    pays.forEach(x => { x.disabled = false; });
+  };
+});
+
 // Already signed in on this device
 load().catch(x => { if (x.status !== 401) $("p-msg").textContent = x.message; });
 }
