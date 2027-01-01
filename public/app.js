@@ -2,6 +2,8 @@
 const S = window.SITE || {}, $ = id => document.getElementById(id), all = q => document.querySelectorAll(q);
 const el = (tag, text) => { const e = document.createElement(tag); if (text) e.textContent = text; return e; };
 
+// Links in billing emails open the website with these details. The billing window lives on the portal page.
+if (/[?&]gorilla_type=/.test(location.search) && location.pathname !== "/customer-portal/") location.replace("/customer-portal/" + location.search);
 if (S.reviews?.length && $("reviews")) {
   $("reviews").hidden = false;
   for (const r of S.reviews) { const q = el("blockquote", r.text); q.append(el("cite", [r.name, r.source].filter(Boolean).join(", "))); $("rev").append(q); }

@@ -69,6 +69,12 @@ pays.forEach(b => {
   };
 });
 
+// A link from a billing email opens its invoice straight away
+if (BILLING && /[?&]gorilla_type=/.test(location.search)) {
+  const msg = document.querySelector(".paymsg"); msg.textContent = "Opening billing...";
+  openBilling().then(() => { msg.textContent = ""; }, () => { msg.textContent = "Billing didn't open. Reload the page to try again, or call " + PHONE + "."; });
+}
+
 // Already signed in on this device
 load().catch(x => { if (x.status !== 401) $("p-msg").textContent = x.message; });
 }
