@@ -43,81 +43,89 @@ const FAQ = {
 const faqAll = Object.values(FAQ).flat(), faqs = (...n) => n.map(i => faqAll[i]);
 
 /* ---------- parts ---------- */
-const btn = (href, text, cls = "") => `<a class="btn big ${cls}" href="${href}">${text}</a>`;
-const call = (cls = "") => `<a class="btn big ${cls}" href="${TELHREF}">Call ${TEL}</a>`;
-const eye = t => `<p class="eye">${t}</p>`;
-const plan = (n, p = PLANS[n]) => `<article${p.main ? ' class="main"' : ""}><h3>${n}</h3><p>${p.sub}</p><p class="price"><b>${p.price}</b> per month</p><p>${p.fee}</p>${p.deal ? `<p class="deal">${p.deal}</p>` : ""}<ul>${li(p.items)}</ul>${btn(ask({plan: n}), "Choose " + n, p.main ? "" : "ghost")}</article>`;
-const plans = `<div class="cards">${Object.keys(PLANS).map(n => plan(n)).join("")}</div>`;
-const faqList = a => `<div class="qa">${a.map(([q, t], i) => `<details${i ? "" : " open"}><summary>${q}</summary><p>${t}</p></details>`).join("")}</div>`;
-const svcCards = `<ul class="svc">${SERVICES.map(s => `<li><p class="tagline">${s.tag}</p><h3>${s.name}</h3><p>${s.short}</p><a href="/services/${s.slug}/">${s.name} details</a></li>`).join("")}</ul>`;
-const pestCards = list => `<ul class="grid">${list.map(p => `<li><h3><a href="/pests/${p.slug}/">${p.title || p.id}</a></h3><p>${p.sum}</p></li>`).join("")}</ul>`;
-const areaChips = `<ul class="chips">${li(AREAS)}</ul>`;
-const STEPS = ["We inspect the accessible areas you're worried about", "We identify any visible pest activity", "We look for likely entry points", "You get treatment recommendations for your home", "You get an estimate, with no obligation"];
-const visit = `<section class="band visit"><img src="/assets/visit.jpg" alt="A man in a white polo shirt shaking hands with a woman at a front door" width="1344" height="768" loading="lazy"><div>${eye("How it works")}<h2>What happens at your free inspection</h2><ul>${li(STEPS)}</ul>${btn(ask(), "Get my free inspection")}</div></section>`;
-const founding = `<section class="band inset"><div class="founding"><div>${eye("Founding Member Special")}<h2>Join early and <em>save 10%</em> for your first year</h2><p>For the first 150 qualifying customers on Shield 365 or Total Defense.</p>${btn(ask({plan: "Shield 365", founding: "yes"}), "Claim my discount")}</div><ul><li><b>$88.90</b> first-year savings on Shield 365</li><li><b>$146.70</b> first-year savings on Total Defense</li><li><b>3 years</b> with your base price locked in</li></ul><p class="small">Annual service agreement required. The discount applies to the initial service and the first 12 monthly payments. Regular base rates apply after that, during the three-year base price lock. Standard pricing applies to detached homes up to 4,000 sq. ft. Additional restrictions apply.</p></div></section>`;
-const areas = `<section class="band inset"><div class="areas"><div>${eye("Service areas")}<h2>Your neighborhood is on our watch</h2><p class="lead">Locally owned, serving homes and businesses across Northern Virginia.</p><p><a class="more" href="/service-areas/">See our service areas</a></p></div>${areaChips}</div></section>`;
-const last = `<section class="band last"><div><h2>Saw something? <em>Let us take a look.</em></h2><p class="lead">Your inspection is free, with no purchase required.</p></div><div class="row">${btn(ask(), "Get my free inspection")}${call("light")}</div></section>`;
-const planNote = `<p class="small">Free return visits begin 30 days after service. Rat infestations and sealing entry points are quoted separately. Larger yards and additional treatments are billed separately.</p>`;
+const ICON = {"badge-dollar-sign": "<path d=\"M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76\" /><path d=\"M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8\" /><path d=\"M12 18V6\" />", "circle-check": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"m16 9-5.5 5.5L8 12\" />", "clipboard-list": "<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\" /><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\" /><path d=\"M12 11h4\" /><path d=\"M12 16h4\" /><path d=\"M8 11h.01\" /><path d=\"M8 16h.01\" />", "mail": "<path d=\"m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7\" /><rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\" />", "map-pin": "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\" /><circle cx=\"12\" cy=\"10\" r=\"3\" />", "phone": "<path d=\"M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384\" />", "shield-check": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /><path d=\"m9 12 2 2 4-4\" />", "users": "<path d=\"M14 22v-1a3 3 0 0 0-3-3H5a3 3 0 0 0-3 3v1\" /><path d=\"M22 16v-1a3 3 0 0 0-3-3h-4\" /><circle cx=\"16\" cy=\"5\" r=\"3\" /><circle cx=\"8\" cy=\"11\" r=\"3\" />"};
+const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
+const btn = (href, text, cls = "") => `<a class="btn ${cls}" href="${href}">${text}</a>`;
+const call = (cls = "") => `<a class="btn ${cls}" href="${TELHREF}">${ic("phone")}Call ${TEL}</a>`;
+const pic = (n, alt, w, h, cls = "") => `<img${cls ? ` class="${cls}"` : ""} src="/assets/img/${n}.webp" alt="${alt}" width="${w}" height="${h}" loading="lazy">`;
+const thumb = n => `<img src="/assets/img/${n}-s.webp" alt="" width="96" height="96" loading="lazy">`;
+const PHOTO = {mice: "A brown mouse in dry straw", ants: "Two ants on a wooden board", spiders: "A spider hanging from a thread", silverfish: "Pipes under a sink, the kind of damp spot silverfish like", crickets: "A black cricket on a leaf", centipedes: "A centipede on a pale wall", wasps: "A wasp on a paper nest", "mosquitoes-and-ticks": "A mosquito on skin", "home-pest-control": "A brick two-storey home with a front lawn", "one-time-treatment": "A man in a white polo shirt checking the base of a bathroom wall", "mosquito-tick-control": "A family playing in their yard", "commercial-pest-control": "A restaurant dining room by the window", family: "A family sitting together on a sofa", homes: "A suburban neighborhood seen from above", visit: "A man in a white polo shirt shaking hands with a woman at a front door"};
+const head = (h, lead = "", extra = "") => `<div class="head"><div><h2>${h}</h2>${lead ? `<p class="lead">${lead}</p>` : ""}</div>${extra}</div>`;
 
-const form = (planName = "Not sure", h = "h2") => `<form id="quote" data-plan="${planName}">
-    <div><${h}>Get your free inspection</${h}><p>Tell us what you saw and we'll contact you.</p></div>
+const FOUND = {"Shield 365": ["$49.50", "$206.10 initial fee"], "Total Defense": ["$89.10", "$251.10 initial fee"]};
+const plan = (n, p = PLANS[n]) => `<article${p.main ? ' class="main"' : ""}><h3>${n}</h3><p>${p.sub}</p><p class="price"><b${FOUND[n] ? ` data-was="${p.price}" data-now="${FOUND[n][0]}"` : ""}>${p.price}</b> per month</p><p class="fee"${FOUND[n] ? ` data-was="${p.fee}" data-now="${FOUND[n][1]}"` : ""}>${p.fee}</p>${btn(ask({plan: n}), "Choose " + n, p.main ? "" : "ghost")}<ul class="yes">${li(p.items)}</ul></article>`;
+const plans = `<div class="swap" role="group" aria-label="Prices to show" hidden><button type="button" aria-pressed="true">Standard price</button><button type="button" aria-pressed="false">Founding Member, first year</button></div><div class="cards">${Object.keys(PLANS).map(n => plan(n)).join("")}</div>
+<p class="small">Free return visits begin 30 days after service. Rat infestations and sealing entry points are quoted separately. Larger yards and additional treatments are billed separately. The Founding Member Discount is for the first 150 qualifying customers on Shield 365 or Total Defense, for 12 months.</p>`;
+const faqList = a => `<div class="qa">${a.map(([q, t], i) => `<details${i ? "" : " open"}><summary>${q}</summary><p>${t}</p></details>`).join("")}</div>`;
+const faqSide = (h, a) => `<section class="band faq"><div><h2>${h}</h2><p class="lead">Can't find your answer? Call us and ask.</p><div class="row">${call("ghost")}</div><p><a class="more" href="/faq/">See all questions</a></p></div>${faqList(a)}</section>`;
+const svcCards = (skip = "") => `<ul class="svc">${SERVICES.filter(s => s.slug !== skip).map(s => `<li><a href="/services/${s.slug}/">${pic(s.slug, PHOTO[s.slug], 1000, 800)}<span class="tag">${s.tag}</span><span class="txt"><strong>${s.name}</strong><span>${s.short}</span></span></a></li>`).join("")}</ul>`;
+const pestCards = list => `<ul class="pests">${list.map(p => `<li><a href="/pests/${p.slug}/">${pic(p.slug, PHOTO[p.slug], 1000, 700)}<strong>${p.title || p.id}</strong><span>${p.sum}</span></a></li>`).join("")}</ul>`;
+const areaChips = `<ul class="chips">${li(AREAS)}</ul>`;
+const visit = `<section class="band soft">${head("What happens at your free inspection", "No fee, and nothing you have to buy.", btn(ask(), "Get my free inspection"))}
+<ol class="steps"><li>${pic("call", "A woman on the phone in her kitchen", 800, 560)}<h3>Tell us what you saw</h3><p>Send a request or call. We'll contact you to arrange a time.</p></li><li>${pic("inspect", "An inspector with a clipboard checking a door frame", 800, 560)}<h3>We take a closer look</h3><p>We inspect the accessible areas you're worried about, identify visible pest activity and look for likely entry points.</p></li><li>${pic("visit", PHOTO.visit, 800, 560)}<h3>You decide what's next</h3><p>You get treatment recommendations and an estimate, with no obligation.</p></li></ol></section>`;
+const founding = `<section class="band"><div class="founding">${pic("family", PHOTO.family, 1000, 800)}<div><h2>Join early and <em>save 10%</em> for your first year</h2><p>For the first 150 qualifying customers on Shield 365 or Total Defense.</p><dl><div><dt>$88.90</dt><dd>saved on Shield 365</dd></div><div><dt>$146.70</dt><dd>saved on Total Defense</dd></div><div><dt>3 years</dt><dd>base price locked in</dd></div></dl>${btn(ask({plan: "Shield 365", founding: "yes"}), "Claim my discount", "dark")}<p class="small">Annual service agreement required. The discount applies to the initial service and the first 12 monthly payments. Regular base rates apply after that, during the three-year base price lock. Standard pricing applies to detached homes up to 4,000 sq. ft. Additional restrictions apply.</p></div></div></section>`;
+const areas = `<section class="band local"><img src="/assets/truck.jpg" alt="White Sentinel Pest Control service truck parked outside a brick house at dusk" width="1254" height="448" loading="lazy"><div><h2>Your neighborhood is on our watch</h2><p class="lead">Locally owned, serving homes and businesses across Northern Virginia.</p>${areaChips}<a class="more" href="/service-areas/">See our service areas</a></div></section>`;
+const last = `<section class="last"><div class="band"><h2>Saw something? <em>Let us take a look.</em></h2><p class="lead">Your inspection is free, with no purchase required.</p><div class="row">${btn(ask(), "Get my free inspection")}${call("line")}</div></div></section>`;
+
+const SERVICE_NAMES = ["Not sure", ...Object.keys(PLANS), "Yard Defense", "Strike Response", "Commercial Shield", "Commercial Strike", "Outdoor Defense"];
+const PEST_NAMES = ["Not sure", ...PESTS.map(p => p.id), "Something else"];
+const opts = (a, on) => a.map(x => `<option${x === on ? " selected" : ""}>${x}</option>`).join("");
+const consent = `<label class="check"><input type="checkbox" name="consent" value="yes" required><span>Sentinel Pest Control may contact me about this request. I've read the <a href="/privacy/" target="_blank">privacy policy</a>.</span></label>
+    <input class="trap" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">`;
+const who = `<label>Full name<input class="i-user" name="name" autocomplete="name" maxlength="200" placeholder="Your name" required></label>
+      <label>Phone number<input class="i-phone" name="phone" type="tel" autocomplete="tel" placeholder="(703) 555-0123" pattern="[0-9+\\(\\)\\-. ]{10,}" title="Phone number with area code" required></label>
+      <label>ZIP code<input class="i-pin" name="zip" inputmode="numeric" autocomplete="postal-code" placeholder="22030" pattern="[0-9]{5}" maxlength="5" title="5-digit ZIP code" required></label>
+      <label>Email <small>(optional)</small><input class="i-mail" name="email" type="email" autocomplete="email" maxlength="200" placeholder="you@example.com"></label>`;
+const form = (planName = "Not sure") => `<form id="quote">
+    <div><h2>Get your free inspection</h2><p>Tell us what you saw and we'll contact you.</p></div>
     <div class="two">
-      <label for="name">Full name <b class="req">*</b><input class="i-user" id="name" name="name" placeholder="Your name" autocomplete="name" maxlength="200" required></label>
-      <label for="phone">Phone number <b class="req">*</b><input class="i-phone" id="phone" name="phone" placeholder="(703) 555-0123" type="tel" autocomplete="tel" pattern="[0-9+\\(\\)\\-. ]{10,}" title="Phone number with area code" required></label>
-      <label for="pest">What did you see?<select class="i-bug" id="pest" name="pest">${["Not sure", ...PESTS.map(p => p.id), "Something else"].map(x => `<option>${x}</option>`).join("")}</select></label>
-      <label for="zip">ZIP code <b class="req">*</b><input class="i-pin" id="zip" name="zip" placeholder="22030" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}" maxlength="5" title="5-digit ZIP code" required></label>
-      <label for="email">Email <small>(optional)</small><input class="i-mail" id="email" name="email" placeholder="you@example.com" type="email" autocomplete="email"></label>
-      <label for="plan">Service<select class="i-shield" id="plan" name="plan">${["Not sure", ...Object.keys(PLANS), "Yard Defense", "Strike Response", "Commercial Shield", "Commercial Strike", "Outdoor Defense"].map(x => `<option${x === planName ? " selected" : ""}>${x}</option>`).join("")}</select></label>
+      ${who}
+      <label>What did you see?<select class="i-bug" name="pest">${opts(PEST_NAMES)}</select></label>
+      <label>Service<select class="i-shield" name="plan">${opts(SERVICE_NAMES, planName)}</select></label>
     </div>
-    <label for="notes">Message <small>(optional)</small><textarea id="notes" name="comments" rows="2" maxlength="2000" placeholder="Where you saw it, pets, type of property"></textarea></label>
-    <label class="check" id="founding-row" hidden><input type="checkbox" id="founding-in" name="founding" value="yes"><span>I'm interested in the Founding Member Discount</span></label>
-    <label class="check"><input type="checkbox" id="consent" name="consent" value="yes" required><span>Sentinel Pest Control may contact me about this request. I've read the <a href="/privacy/">privacy policy</a>.</span></label>
-    <input class="trap" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <button class="btn big">Request my free inspection</button>
+    <label>Message <small>(optional)</small><textarea name="comments" rows="2" maxlength="2000" placeholder="Where you saw it, pets, type of property"></textarea></label>
+    <label class="check" data-founding hidden><input type="checkbox" name="founding" value="yes"><span>I'm interested in the Founding Member Discount</span></label>
+    ${consent}
+    <button class="btn">Request my free inspection</button>
     <p id="status" role="status"></p>
     <p class="small">No purchase required. A request does not confirm an appointment.</p>
   </form>`;
 
-// Booking pop-up. Opens from every "free inspection" link; without JavaScript those links go to the form page.
-const PICK = [...Object.entries(PLANS).map(([n, p]) => [n, p.sub, `<b>${p.price}</b> a month`, p.fee, p.main]), ["Yard Defense", "Mosquito or tick control", "From <b>$79</b> a visit"], ["Strike Response", "One-time visit", "From <b>$129</b>"], ["Commercial Shield", "For your business", "<b>By quote</b>"]];
-const radios = (name, list) => `<div class="pills">${list.map((x, i) => `<label><input type="radio" name="${name}" value="${x}"${i ? "" : " checked"}><span>${x}</span></label>`).join("")}</div>`;
-const booking = `<dialog id="book" aria-labelledby="book-t"><form id="bform" novalidate>
-  <div class="bhead"><div><p id="book-n">Step 1 of 3</p><h2 id="book-t" tabindex="-1">Choose your service</h2></div><button type="button" class="x" data-close aria-label="Close"></button><div class="prog"><i></i></div></div>
-  <div class="bbody">
-    <section data-step="Choose your service">
-      <p>Your inspection is free whichever you pick, and you can change your mind later.</p>
-      <div class="picks"><label class="wide"><input type="radio" name="plan" value="Not sure" checked><span><strong>I'm not sure yet</strong><small>Inspect first, then recommend what fits</small></span></label>${PICK.map(([n, s, p, f, m]) => `<label${m ? ' class="pop"' : ""}><input type="radio" name="plan" value="${n}"><span><strong>${n}</strong><small>${s}</small><span class="amt">${p}</span>${f ? `<small>${f}</small>` : ""}</span></label>`).join("")}</div>
-      <label class="check" id="b-founding" hidden><input type="checkbox" name="founding" value="yes"><span>I'm interested in the Founding Member Discount: 10% off the first year for the first 150 qualifying customers</span></label>
-    </section>
-    <section data-step="What and when" hidden>
-      <fieldset><legend>What did you see?</legend>${radios("pest", ["Not sure", ...PESTS.map(p => p.id), "Something else"])}</fieldset>
-      <div class="two"><label>Preferred date <small>(optional)</small><input type="date" name="date"></label><fieldset><legend>Time of day</legend>${radios("time", ["Any time", "Morning", "Afternoon"])}</fieldset></div>
-      <label>Anything we should know? <small>(optional)</small><textarea name="comments" rows="2" maxlength="2000" placeholder="Where you saw it, pets, type of property"></textarea></label>
-    </section>
-    <section data-step="Your details" hidden>
-      <p class="sum" id="b-sum"></p>
-      <div class="two">
-        <label>Full name<input class="i-user" name="name" autocomplete="name" maxlength="200" required></label>
-        <label>Phone number<input class="i-phone" name="phone" type="tel" autocomplete="tel" placeholder="(703) 555-0123" pattern="[0-9+\\(\\)\\-. ]{10,}" title="Phone number with area code" required></label>
-        <label>ZIP code<input class="i-pin" name="zip" inputmode="numeric" autocomplete="postal-code" placeholder="22030" pattern="[0-9]{5}" maxlength="5" title="5-digit ZIP code" required></label>
-        <label>Email <small>(optional)</small><input class="i-mail" name="email" type="email" autocomplete="email" maxlength="200"></label>
-      </div>
-      <label class="check"><input type="checkbox" name="consent" value="yes" required><span>Sentinel Pest Control may contact me about this request. I've read the <a href="/privacy/" target="_blank">privacy policy</a>.</span></label>
-      <input class="trap" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
-    </section>
-    <section data-step="Request received" hidden class="done"><i></i><p class="lead" id="b-done"></p><div class="row"><button type="button" class="btn big" data-close>Done</button><a class="btn big ghost call" href="${TELHREF}">Call ${TEL}</a></div></section>
-  </div>
-  <div class="bfoot"><button type="button" class="btn big ghost" id="b-back" hidden>Back</button><p id="b-status" role="status"></p><button class="btn big" id="b-next">Continue</button></div>
-</form></dialog>`;
+// Booking pop-up, all on one page. Opens from every "free inspection" link; without JavaScript those links go to the form page.
+const row = ([v, t, s, p]) => `<label><input type="radio" name="plan" value="${v}"${v === "Not sure" ? " checked" : ""}><span><strong>${t}</strong><small>${s}</small><b>${p}</b></span></label>`;
+const booking = `<dialog id="book" aria-labelledby="book-t"><form id="bform">
+  <button type="button" class="x" data-close aria-label="Close"></button>
+  <div class="pick"><h2 id="book-t" tabindex="-1">Book your free inspection</h2><p>Pick a service, or let us recommend one. You can change it later.</p>
+    <fieldset><legend>Choose a service</legend>
+      ${row(["Not sure", "I'm not sure yet", "Inspect first, then recommend", "Free"])}
+      ${Object.entries(PLANS).map(([n, p]) => row([n, n, p.sub, p.price + "<i>/mo</i>"])).join("")}
+      ${[["Yard Defense", "Yard Defense", "Mosquito or tick control", "<i>from </i>$79"], ["Strike Response", "Strike Response", "One-time visit", "<i>from </i>$129"], ["Commercial Shield", "Commercial", "For your business", "Quote"]].map(row).join("")}
+    </fieldset><p class="note" id="b-note"></p></div>
+  <div class="fill"><h3>Your details</h3><div class="two">
+      ${who}
+      <label>What did you see?<select class="i-bug" name="pest">${opts(PEST_NAMES)}</select></label>
+      <label>Preferred date <small>(optional)</small><input type="date" name="date"></label></div>
+    <fieldset class="pills"><legend>Time of day</legend>${["Any time", "Morning", "Afternoon"].map((x, i) => `<label><input type="radio" name="time" value="${x}"${i ? "" : " checked"}><span>${x}</span></label>`).join("")}</fieldset>
+    <label>Anything we should know? <small>(optional)</small><textarea name="comments" rows="2" maxlength="2000" placeholder="Where you saw it, pets, type of property"></textarea></label>
+    <label class="check" data-founding hidden><input type="checkbox" name="founding" value="yes"><span>I'm interested in the Founding Member Discount (10% off the first year)</span></label>
+    ${consent}
+    <button class="btn" id="b-send">Request my free inspection</button>
+    <p id="b-status" role="status"></p><p class="small">$0 inspection fee. We'll contact you to confirm a time.</p></div>
+</form>
+<div class="done" id="b-ok" hidden><button type="button" class="x" data-close aria-label="Close"></button><i></i><h2 tabindex="-1">Request received</h2><p class="lead" id="b-done"></p><div class="row"><button type="button" class="btn" data-close>Done</button>${call("ghost")}</div></div></dialog>`;
 
 const crumbs = c => `<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a>${c.map(([t, u]) => u ? `<a href="${u}">${t}</a>` : `<span aria-current="page">${t}</span>`).join("")}</nav>`;
-const top = (c, h1, lead, extra = "", aside = "") => `<section class="band phero${aside ? " split" : ""}"><div>${crumbs(c)}<h1>${h1}</h1><p class="lead">${lead}</p>${extra}</div>${aside}</section>`;
+const top = (c, h1, lead, extra = "", photo = "", aside = "") => `<section class="phero${photo ? " has" : ""}"><div class="band"><div>${crumbs(c)}<h1>${h1}</h1><p class="lead">${lead}</p>${extra}</div>${aside}</div>${photo ? `<img src="${photo === "truck" ? "/assets/truck.jpg" : `/assets/img/${photo}.webp`}" alt="${PHOTO[photo] || "Sentinel Pest Control service truck"}" width="1000" height="800" fetchpriority="high">` : ""}</section>`;
 const ctas = `<div class="row">${btn(ask(), "Get my free inspection")}${call("ghost")}</div>`;
 
 /* ---------- page shell ---------- */
-const NAV = [["Home", "/"], ["Services", "/services/", SERVICES.map(s => [s.name, `/services/${s.slug}/`]).concat([["Founding Member offer", "/founding-member/"]])], ["Pests", "/pests/", PESTS.map(p => [p.title || p.id, `/pests/${p.slug}/`])], ["Service areas", "/service-areas/"], ["About", "/about/"], ["FAQ", "/faq/"], ["Contact", "/free-inspection/"]];
-const logo = f => `<a class="logo" href="/"><img src="/assets/${f}.png" alt="Sentinel Pest Control" width="389" height="104"></a>`;
-const cur = (u, path) => (u === "/" ? path === "/" : path.startsWith(u)) ? ' aria-current="true"' : "";
+const MEGA = {
+  services: `<div class="mega"><div class="mgrid four">${SERVICES.map(s => `<a href="/services/${s.slug}/">${thumb(s.slug)}<span><strong>${s.name}</strong><small>${s.short}</small><b>${s.tag}</b></span></a>`).join("")}</div><div class="promo"><h2>Save 10% in your first year</h2><p>Founding Member offer for the first 150 qualifying customers.</p>${btn("/founding-member/", "See the offer")}<a class="more" href="/services/">All services</a></div></div>`,
+  pests: `<div class="mega"><div class="mgrid">${PESTS.map(p => `<a href="/pests/${p.slug}/">${thumb(p.slug)}<span><strong>${p.title || p.id}</strong><small>${p.sum}</small></span></a>`).join("")}</div><div class="promo"><h2>Not sure what it is?</h2><p>Tell us what you saw. The inspection is free.</p>${btn(ask(), "Get my free inspection")}<a class="more" href="/pests/">All pests</a></div></div>`
+};
+const NAV = [["Services", "/services/", "services", SERVICES.map(s => [s.name, `/services/${s.slug}/`]).concat([["Founding Member offer", "/founding-member/"]])], ["Pests", "/pests/", "pests", PESTS.map(p => [p.title || p.id, `/pests/${p.slug}/`])], ["Service areas", "/service-areas/"], ["About", "/about/"], ["FAQ", "/faq/"], ["Contact", "/free-inspection/"]];
+const logo = f => `<a class="logo" href="/"><img src="/assets/${f}.png" alt="Sentinel Pest Control, home" width="389" height="104"></a>`;
+const cur = (u, path) => path.startsWith(u) ? ' aria-current="true"' : "";
 const shell = ({path, title, desc, body, ld = [], hero, noindex}) => {
   const url = SITE + path;
   const data = [{"@context": "https://schema.org", "@type": "LocalBusiness", "@id": SITE + "/#business", name: "Sentinel Pest Control", url: SITE + "/", image: SITE + "/assets/truck.jpg", telephone: TEL, email: MAIL, areaServed: AREAS.map(a => a + ", VA")}, ...ld];
@@ -136,33 +144,33 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hr
 <meta property="og:image" content="${SITE}/assets/truck.jpg">
 <meta name="theme-color" content="#0a0a0a">
 <link rel="icon" href="/assets/shield.png">
-<link rel="preload" href="/assets/hanken.woff2" as="font" type="font/woff2" crossorigin>${hero ? '\n<link rel="preload" href="/assets/hero.jpg" as="image">' : ""}
+<link rel="preload" href="/assets/hanken.woff2" as="font" type="font/woff2" crossorigin>${hero ? '\n<link rel="preload" href="/assets/img/hero.webp" as="image">' : ""}
 <link rel="stylesheet" href="/styles.css">
 <script type="application/ld+json">${JSON.stringify(data)}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="top"><div><a href="/founding-member/"><i class="i tag"></i><span class="t"><b>Founding Member Special:</b> 10% off your first year</span></a><p><a href="/service-areas/"><i class="i pin"></i>Serving Northern Virginia</a><a data-portal hidden><i class="i user"></i>Customer portal</a></p></div></div>
+<div class="top"><div><a href="/founding-member/"><b>Founding Member Special:</b> 10% off your first year</a><p><a href="/service-areas/">${ic("map-pin")}Serving Northern Virginia</a><a data-portal hidden>${ic("users")}Customer portal</a></p></div></div>
 <header class="site"><div>
   ${logo("logo")}
-  <nav aria-label="Main">${NAV.map(([t, u, sub]) => sub ? `<div class="drop"><a href="${u}"${cur(u, path)}>${t}</a><div>${sub.map(([a, b]) => `<a href="${b}"${cur(b, path)}>${a}</a>`).join("")}</div></div>` : `<a href="${u}"${cur(u, path)}>${t}</a>`).join("")}</nav>
-  <a class="phone" href="${TELHREF}" aria-label="Call ${TEL}"><i class="i tel"></i><span><small>Call for a quote</small>${TEL}</span></a>
+  <nav aria-label="Main">${NAV.map(([t, u, m]) => m ? `<div class="drop"><a href="${u}"${cur(u, path)}>${t}</a>${MEGA[m]}</div>` : `<a href="${u}"${cur(u, path)}>${t}</a>`).join("")}</nav>
+  <a class="phone" href="${TELHREF}" aria-label="Call ${TEL}">${ic("phone")}<span>${TEL}</span></a>
   <a class="btn" href="${ask()}">Free inspection</a>
-  <details class="menu"><summary aria-label="Menu"></summary><nav aria-label="Mobile">${NAV.map(([t, u, sub]) => sub ? `<details><summary>${t}</summary><a href="${u}">All ${t.toLowerCase()}</a>${sub.map(([a, b]) => `<a href="${b}">${a}</a>`).join("")}</details>` : `<a href="${u}">${t}</a>`).join("")}<a data-portal hidden>Customer portal</a></nav></details>
+  <details class="menu"><summary aria-label="Menu"></summary><nav aria-label="Mobile"><a href="/">Home</a>${NAV.map(([t, u, m, sub]) => sub ? `<details><summary>${t}</summary><a href="${u}">All ${t.toLowerCase()}</a>${sub.map(([a, b]) => `<a href="${b}">${a}</a>`).join("")}</details>` : `<a href="${u}">${t}</a>`).join("")}<a data-portal hidden>Customer portal</a></nav></details>
 </div></header>
 
 <main id="main">
 ${body}
 </main>
 
-<footer class="band"><div class="cols">
+<footer><div class="band"><div class="cols">
   <div>${logo("logo-white")}<p>Your property. Our watch.</p><p>Locally owned in Northern Virginia<br>VA Pesticide Business License #17232</p></div>
   <div><h2>Services</h2><ul>${SERVICES.map(s => `<li><a href="/services/${s.slug}/">${s.name}</a></li>`).join("")}<li><a href="/founding-member/">Founding Member offer</a></li></ul></div>
-  <div><h2>Pests</h2><ul>${PESTS.map(p => `<li><a href="/pests/${p.slug}/">${p.title || p.id}</a></li>`).join("")}</ul></div>
+  <div><h2>Pests</h2><ul class="dual">${PESTS.map(p => `<li><a href="/pests/${p.slug}/">${p.title || p.id}</a></li>`).join("")}</ul></div>
   <div><h2>Company</h2><ul><li><a href="/about/">About</a></li><li><a href="/service-areas/">Service areas</a></li><li><a href="/faq/">FAQ</a></li><li><a data-portal hidden>Customer portal</a></li><li><a href="/privacy/">Privacy</a></li></ul></div>
   <div><h2>Get in touch</h2><ul><li><a href="${TELHREF}">${TEL}</a></li><li><a href="mailto:${MAIL}">${MAIL}</a></li><li><a href="${ask()}">Request an inspection</a></li></ul></div>
-</div><p class="copy">&copy; 2026 Sentinel Pest Control</p></footer>
-<div class="bar"><a class="btn light" href="${TELHREF}">Call now</a><a class="btn" href="${ask()}">Free inspection</a></div>
+</div><p class="copy">&copy; ${new Date().getFullYear()} Sentinel Pest Control</p></div></footer>
+<div class="bar"><a class="btn white" href="${TELHREF}">${ic("phone")}Call now</a><a class="btn" href="${ask()}">Free inspection</a></div>
 ${booking}
 <script src="/config.js"></script>
 <script src="/app.js"></script>
@@ -177,96 +185,92 @@ const serviceLd = s => ({"@context": "https://schema.org", "@type": "Service", n
 const pages = [];
 const add = p => pages.push(p);
 const inner = (path, title, desc, c, body, extra = {}) => add({path, title, desc, body, ld: [crumbLd(c, path), ...(extra.ld || [])], ...(extra.noindex && {noindex: true})});
+const facts = a => `<ul class="facts">${a.map(([i, b, t]) => `<li>${ic(i)}<span><b>${b}</b>${t}</span></li>`).join("")}</ul>`;
 
-add({path: "/", hero: true, title: "Sentinel Pest Control | Northern Virginia", desc: `Pest control for homes and businesses in Northern Virginia. Free inspections, plans from $45 a month, VA license #17232. Call ${TEL}.`, body: `<section class="hero band">
+add({path: "/", hero: true, title: "Sentinel Pest Control | Northern Virginia", desc: `Pest control for homes and businesses in Northern Virginia. Free inspections, plans from $45 a month, VA license #17232. Call ${TEL}.`, body: `<section class="hero"><div class="band">
   <div class="pitch">
-    <p class="badge">Locally owned, VA license #17232</p>
     <h1>Pest control for <em>Northern Virginia</em> homes and businesses</h1>
     <p class="lead">Start with a free inspection. We find the problem, explain your options and give you an estimate with no obligation.</p>
-    <ul class="ticks"><li>$0 inspection fee</li><li>Plans from $45 a month</li><li>One-time visits available</li><li>4 counties, plus Manassas</li></ul>
-    <div class="row">${btn("#quote", "Get my free inspection")}${call("line")}</div>
+    <div class="row">${btn(ask(), "Get my free inspection")}${call("line")}</div>
+    <p class="proof"><span>$0 inspection fee</span><span>Locally owned</span><span>VA license #17232</span></p>
   </div>
-  <div class="film" id="film">
-    <video id="video" preload="none" playsinline poster="/assets/visit.jpg" width="1920" height="1080" aria-label="One-minute video: how Sentinel Pest Control works"><source src="/assets/how-it-works.mp4" type="video/mp4"><track kind="captions" src="/assets/how-it-works.vtt" srclang="en" label="English"></video>
-    <button type="button" id="play"><i></i><span>See how we work<small>1 minute, with sound</small></span></button>
-  </div>
-</section>
-<section class="band trust" aria-label="Why Sentinel">
-  <img src="/assets/truck.jpg" alt="White Sentinel Pest Control service truck parked outside a brick house at dusk" width="1254" height="448" loading="lazy">
-  <ul><li><b>Free return visits</b> on Shield 365 and Total Defense</li><li><b>3-year price lock</b> for Founding Members</li><li><b>Licensed</b> VA Pesticide Business #17232</li><li><b>No agreement</b> needed for one-time visits</li></ul>
-</section>
-<section class="band glow">${eye("Our services")}<h2>Pick the service that fits your property</h2><p class="lead">Every one starts with a free inspection.</p>${svcCards}</section>
-<section class="band">${eye("Plans and prices")}<h2>Prices you can see before you call</h2><p class="lead">Rates are for detached homes up to 4,000 sq. ft. All three are 12-month plans with an initial fee.</p>${plans}${planNote}</section>
-${founding}
-<section class="band">${eye("Pests we handle")}<h2>What did you see?</h2><p class="lead">Choose a pest for the signs, what to do right now and which plan covers it.</p>${pestCards(PESTS)}</section>
+  <button type="button" id="play" aria-haspopup="dialog"><img src="/assets/img/visit.webp" alt="" width="800" height="560"><i></i><span>See how we work<small>1 minute, with sound</small></span></button>
+</div></section>
+<section class="saw band" aria-labelledby="saw-h"><div><h2 id="saw-h">What did you see?</h2><ul>${PESTS.map(p => `<li><a href="${ask({pest: p.id})}">${thumb(p.slug)}<span>${p.slug === "mosquitoes-and-ticks" ? "Mosquitoes" : p.id}</span></a></li>`).join("")}<li><a href="${ask()}"><i>?</i><span>Not sure</span></a></li></ul></div></section>
+<section class="band tight">${facts([["shield-check", "Free return visits", "on Shield 365 and Total Defense"], ["badge-dollar-sign", "3-year price lock", "for Founding Members"], ["circle-check", "Licensed", "VA Pesticide Business #17232"], ["clipboard-list", "No agreement", "needed for one-time visits"]])}</section>
+<section class="band">${head("Pick the service that fits your property", "Every one starts with a free inspection.", `<a class="more" href="/services/">Compare all services</a>`)}${svcCards()}</section>
 ${visit}
+<section class="band" id="plans">${head("Prices you can see before you call", "Rates are for detached homes up to 4,000 sq. ft. All three are 12-month plans with an initial fee.")}${plans}</section>
+${founding}
+<section class="band soft">${head("Know what you're dealing with", "Choose a pest for the signs, what to do right now and which plan covers it.")}${pestCards(PESTS)}</section>
 <section class="reviews band" id="reviews" hidden><h2>What customers say</h2><div id="rev"></div></section>
 ${areas}
-<section class="band faq">${eye("Questions and answers")}<h2>Questions people ask first</h2>${faqList(faqs(0, 3, 4, 5))}<p class="center"><a class="more" href="/faq/">See all questions</a></p></section>
-<section class="band ask"><div><h2>Saw something? <em>Let us take a look.</em></h2><p class="lead">Your inspection is free, with no purchase required. Send the form, or call us.</p><div class="row">${call("light")}<a class="btn big line" data-book hidden>Schedule online</a></div></div>${form()}</section>`});
+${faqSide("Questions people ask first", faqs(0, 3, 4, 5))}
+${last}
+<dialog id="film" aria-label="Video: how Sentinel Pest Control works"><button type="button" class="x" aria-label="Close video"></button><video id="video" controls preload="none" playsinline poster="/assets/visit.jpg" width="1920" height="1080"><source src="/assets/how-it-works.mp4" type="video/mp4"><track kind="captions" src="/assets/how-it-works.vtt" srclang="en" label="English"></video></dialog>`});
 
 inner("/services/", "Pest control services | Sentinel Pest Control", "Home plans, one-time treatments, mosquito and tick control, and commercial pest control across Northern Virginia.", [["Services"]],
-  top([["Services"]], "Pest control services <em>in Northern Virginia</em>", "Ongoing plans, single visits, yard treatments and commercial service. Each one starts with a free inspection.", ctas) +
-  `<section class="band">${svcCards}</section>
-<section class="band glow">${eye("Home plans")}<h2>Compare our home plans</h2>${compare()}</section>${visit}${founding}<div class="gap"></div>${last}`);
+  top([["Services"]], "Pest control services <em>in Northern Virginia</em>", "Ongoing plans, single visits, yard treatments and commercial service. Each one starts with a free inspection.", ctas, "home-pest-control") +
+  `<section class="band">${svcCards()}</section>
+<section class="band soft">${head("Compare our home plans")}${compare()}</section>${visit.replace("band soft", "band")}${founding}${last}`);
 
 function compare() {
   const rows = [["Monthly price", "$45", "$55", "$99"], ["Initial fee", "$179", "$229", "$279"], ["Home visits a year", "3", "4", "4"], ["Ants, spiders, crickets, centipedes, silverfish", 1, 1, 1], ["Paper wasp nest removal", 1, 1, 1], ["Rodent control", 0, 1, 1], ["Yellow jacket control", 0, 1, 1], ["Free return visits", 0, 1, 1], ["Mosquito or tick treatments", 0, 0, "7 a year"]];
   const c = v => v === 1 ? '<span class="y">Included</span>' : v === 0 ? '<span class="n">Not included</span>' : v;
   return `<div class="tbl"><table><thead><tr><th scope="col">What you get</th>${ALL3.map(n => `<th scope="col">${n}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr><th scope="row">${r[0]}</th>${r.slice(1).map((v, i) => `<td data-l="${ALL3[i]}">${c(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
-const three = a => `<ul class="three">${a.map(([h, t, l, p]) => `<li><h3>${h}</h3><p>${t}</p>${l ? `<a href="${ask({plan: p})}">${l}</a>` : ""}</li>`).join("")}</ul>`;
-const two = (a, b) => `<section class="band duo"><div><h2>What's included</h2><ul class="ticks one">${li(a)}</ul></div><div class="plainbox"><h2>Good to know</h2><ul>${li(b)}</ul></div></section>`;
+const three = a => `<ul class="three">${a.map(([h, t, l, p]) => `<li><h3>${h}</h3><p>${t}</p>${l ? `<a class="more" href="${ask({plan: p})}">${l}</a>` : ""}</li>`).join("")}</ul>`;
+const two = (a, b) => `<section class="band duo"><div class="box dark"><h2>What's included</h2><ul class="yes">${li(a)}</ul></div><div class="box"><h2>Good to know</h2><ul class="dot">${li(b)}</ul></div></section>`;
 const svcBody = {
-  "home-pest-control": `<section class="band">${eye("Plans and prices")}<h2>Three plans, clear monthly prices</h2><p class="lead">Rates are for detached homes up to 4,000 sq. ft. All three are 12-month plans with an initial fee.</p>${plans}${planNote}</section><section class="band glow"><h2>Compare the plans side by side</h2>${compare()}</section>${founding}${visit}<section class="band faq"><h2>Home plan questions</h2>${faqList(faqs(3, 4, 5, 7))}</section>`,
-  "one-time-treatment": two(["One visit, inside and outside your home", "Treatment for common household pests", "No ongoing service agreement"], ["Prices start at $129 per visit", "Follow-up visits are billed separately", "Specialty treatments are billed separately"]) + `<section class="band glow"><h2>One visit or a plan?</h2>${three([["Choose one visit", "You have one active problem now and don't want an agreement."], ["Choose Essentials", "Pests come back each season. Three visits a year, for $45 a month.", "Ask about Essentials", "Essentials"], ["Choose Shield 365", "You want year-round cover, rodent control and free return visits, for $55 a month.", "Ask about Shield 365", "Shield 365"]])}</section>${visit}<section class="band faq"><h2>One-time visit questions</h2>${faqList(faqs(6, 0, 1))}</section>`,
-  "mosquito-tick-control": two(["A treatment every 21 days, April through October", "Your choice of mosquito or tick control", "Up to &frac14; acre per visit at the starting rate", "Available without a home plan"], ["Prices start at $79 per visit", "Larger areas get a custom quote", "Additional treatments are billed separately"]) + `<section class="band glow"><h2>Yard only, or home and yard?</h2>${three([["Yard Defense", "Yard treatments only, from $79 per visit.", "Ask about Yard Defense", "Yard Defense"], ["Total Defense", "Everything in Shield 365 plus seven yard treatments, for $99 a month.", "Ask about Total Defense", "Total Defense"], ["Outdoor Defense", "For businesses, timed around outdoor dining, events and grounds care.", "Ask about Outdoor Defense", "Outdoor Defense"]])}<p class="gap-s"><a class="more" href="/pests/mosquitoes-and-ticks/">How to cut mosquitoes and ticks yourself</a></p></section><section class="band faq"><h2>Yard treatment questions</h2>${faqList(faqs(8, 0, 2))}</section>`,
-  "commercial-pest-control": `<section class="band">${eye("Commercial services")}<h2>Three ways to work with us</h2>${three([["Commercial Shield", "Monthly visits. We review staff reports, inspect areas with repeated activity, treat covered pests and flag maintenance needs.", "Request a monthly plan", "Commercial Shield"], ["Commercial Strike", "One targeted visit. We identify the pest, treat accessible problem areas and explain what to monitor next.", "Request a one-time visit", "Commercial Strike"], ["Outdoor Defense", "Seasonal mosquito or tick treatments for patios, landscaping and paths, timed around your events and grounds care.", "Request a seasonal plan", "Outdoor Defense"]])}</section><section class="band inset"><div class="areas"><div>${eye("Who we serve")}<h2>Businesses we work with</h2><p class="lead">Quotes are based on the property, pests and service frequency, so you know what is included before work begins.</p></div><ul class="chips">${li(["Hotels and hospitality", "Restaurants and cafes", "Offices", "Retail", "Apartments", "Warehouses"])}</ul></div></section><section class="band faq"><h2>Commercial questions</h2>${faqList(faqs(10, 2, 1))}</section>`
+  "home-pest-control": `<section class="band">${head("Three plans, clear monthly prices", "Rates are for detached homes up to 4,000 sq. ft. All three are 12-month plans with an initial fee.")}${plans}</section><section class="band soft">${head("Compare the plans side by side")}${compare()}</section>${founding}${visit}${faqSide("Home plan questions", faqs(3, 4, 5, 7))}`,
+  "one-time-treatment": two(["One visit, inside and outside your home", "Treatment for common household pests", "No ongoing service agreement"], ["Prices start at $129 per visit", "Follow-up visits are billed separately", "Specialty treatments are billed separately"]) + `<section class="band soft">${head("One visit or a plan?")}${three([["Choose one visit", "You have one active problem now and don't want an agreement.", "Book one visit", "Strike Response"], ["Choose Essentials", "Pests come back each season. Three visits a year, for $45 a month.", "Ask about Essentials", "Essentials"], ["Choose Shield 365", "You want year-round cover, rodent control and free return visits, for $55 a month.", "Ask about Shield 365", "Shield 365"]])}</section>${visit.replace("band soft", "band")}${faqSide("One-time visit questions", faqs(6, 0, 1))}`,
+  "mosquito-tick-control": two(["A treatment every 21 days, April through October", "Your choice of mosquito or tick control", "Up to &frac14; acre per visit at the starting rate", "Available without a home plan"], ["Prices start at $79 per visit", "Larger areas get a custom quote", "Additional treatments are billed separately"]) + `<section class="band soft">${head("Yard only, or home and yard?")}${three([["Yard Defense", "Yard treatments only, from $79 per visit.", "Ask about Yard Defense", "Yard Defense"], ["Total Defense", "Everything in Shield 365 plus seven yard treatments, for $99 a month.", "Ask about Total Defense", "Total Defense"], ["Outdoor Defense", "For businesses, timed around outdoor dining, events and grounds care.", "Ask about Outdoor Defense", "Outdoor Defense"]])}<p><a class="more" href="/pests/mosquitoes-and-ticks/">How to cut mosquitoes and ticks yourself</a></p></section>${faqSide("Yard treatment questions", faqs(8, 0, 2))}`,
+  "commercial-pest-control": `<section class="band">${head("Three ways to work with us")}${three([["Commercial Shield", "Monthly visits. We review staff reports, inspect areas with repeated activity, treat covered pests and flag maintenance needs.", "Request a monthly plan", "Commercial Shield"], ["Commercial Strike", "One targeted visit. We identify the pest, treat accessible problem areas and explain what to monitor next.", "Request a one-time visit", "Commercial Strike"], ["Outdoor Defense", "Seasonal mosquito or tick treatments for patios, landscaping and paths, timed around your events and grounds care.", "Request a seasonal plan", "Outdoor Defense"]])}</section><section class="band soft">${head("Businesses we work with", "Quotes are based on the property, pests and service frequency, so you know what is included before work begins.")}<ul class="chips big">${li(["Hotels and hospitality", "Restaurants and cafes", "Offices", "Retail", "Apartments", "Warehouses"])}</ul></section>${faqSide("Commercial questions", faqs(10, 2, 1))}`
 };
 for (const s of SERVICES) {
   const path = `/services/${s.slug}/`, c = [["Services", "/services/"], [s.name]];
   inner(path, `${s.name} in Northern Virginia | Sentinel Pest Control`, `${plain(s.lead)}`.slice(0, 158), c,
-    top(c, s.h1, s.lead, `<ul class="ticks"><li>$0 inspection fee</li><li>VA license #17232</li></ul><div class="row">${call("ghost")}</div>`, form(s.plan)) + svcBody[s.slug] + last, {ld: [serviceLd(s)]});
+    top(c, s.h1, s.lead, `<div class="row">${btn(ask(s.plan ? {plan: s.plan} : {}), "Get my free inspection")}${call("ghost")}</div><p class="proof"><span>${s.tag}</span><span>$0 inspection fee</span><span>VA license #17232</span></p>`, s.slug) + svcBody[s.slug] + `<section class="band">${head("Other services")}${svcCards(s.slug)}</section>` + last, {ld: [serviceLd(s)]});
 }
 
 inner("/pests/", "Pests we handle | Sentinel Pest Control", "Signs of mice, ants, spiders, silverfish, crickets, centipedes, wasps, mosquitoes and ticks, what to do now, and which plan covers them.", [["Pests"]],
-  top([["Pests"]], "Find out <em>what you're dealing with</em>", "Choose a pest for the signs to look for, what to do right now and which plan covers it.") +
-  `<section class="band">${pestCards(PESTS)}<div class="plainbox wide"><h2>Not on the list, or not sure?</h2><p>Take a clear photo with a coin for scale, note the room and the time of day, then describe it in the form or call us. We'll tell you if we can help.</p>${ctas}</div></section>${last}`);
+  top([["Pests"]], "Find out <em>what you're dealing with</em>", "Choose a pest for the signs to look for, what to do right now and which plan covers it.", ctas, "mice") +
+  `<section class="band">${pestCards(PESTS)}</section><section class="band"><div class="strip"><div><h2>Not on the list, or not sure?</h2><p>Take a clear photo with a coin for scale, note the room and the time of day, then describe it in the form or call us. We'll tell you if we can help.</p></div>${ctas}</div></section>${last}`);
 for (const p of PESTS) {
   const name = p.title || p.id, path = `/pests/${p.slug}/`, c = [["Pests", "/pests/"], [name]], both = p.slug === "mosquitoes-and-ticks";
   const others = PESTS.filter(x => x !== p), i = PESTS.indexOf(p);
   inner(path, `${name}: signs and control | Sentinel Pest Control`, `Signs of ${p.one} at home, what to do right now, and the Sentinel plans that cover them in Northern Virginia.`, c,
-    top(c, `${name} <em>${both ? "in your yard" : "in or around your home"}</em>`, p.sum, `<div class="row">${btn(ask({pest: p.id}), "Get help with " + p.one)}${call("ghost")}</div>`) +
-    `<section class="band read"><div class="prose"><h2>Signs to look for</h2><ul class="ticks one">${li(p.signs)}</ul><h2>Why they show up</h2><p>${p.why}</p><h2>What to do right now</h2><ul class="ticks one">${li(p.now)}</ul><h2>What our plans cover</h2><p>${p.note}</p></div>
-<aside><h2>Plans that cover ${p.one}</h2><ul>${p.plans.map(n => `<li><b>${n}</b><span>${PLANS[n] ? PLANS[n].price + " per month" : "From $79 per visit"}</span></li>`).join("")}</ul>${btn(ask({pest: p.id}), "Get my free inspection")}<p class="small"><a href="/services/${both ? "mosquito-tick-control" : "home-pest-control"}/">See full plan details</a></p></aside></section>
-<section class="band glow"><h2>Other pests we handle</h2>${pestCards([0, 1, 2, 3].map(k => others[(i + k) % others.length]))}</section>${last}`);
+    top(c, `${name} <em>${both ? "in your yard" : "in or around your home"}</em>`, p.sum, `<div class="row">${btn(ask({pest: p.id}), "Get help with " + p.one)}${call("ghost")}</div>`, p.slug) +
+    `<section class="band duo"><div class="box"><h2>Signs to look for</h2><ul class="yes">${li(p.signs)}</ul></div><div class="box dark"><h2>What to do right now</h2><ol class="num">${li(p.now)}</ol></div></section>
+<section class="band soft"><div class="cover"><div><h2>Why they show up</h2><p class="lead">${p.why}</p><h2>What our plans cover</h2><p class="lead">${p.note}</p></div><div class="box"><h2>Plans that cover ${p.one}</h2><ul class="rates">${p.plans.map(n => `<li><a href="${ask({plan: n, pest: p.id})}"><strong>${n}</strong><span>${PLANS[n] ? `<b>${PLANS[n].price}</b> a month` : "From <b>$79</b> a visit"}</span></a></li>`).join("")}</ul><a class="more" href="/services/${both ? "mosquito-tick-control" : "home-pest-control"}/">See full plan details</a></div></div></section>
+<section class="band">${head("Other pests we handle")}${pestCards([0, 1, 2, 3].map(k => others[(i + k) % others.length]))}</section>${last}`);
 }
 
 inner("/service-areas/", "Service areas in Northern Virginia | Sentinel Pest Control", "Sentinel Pest Control serves Fairfax, Loudoun, Prince William and Stafford counties, plus Manassas and Manassas Park.", [["Service areas"]],
-  top([["Service areas"]], "Pest control <em>across Northern Virginia</em>", "We serve homes and businesses in four counties and two cities.", ctas) +
-  `<section class="band"><h2>Where we work</h2><ul class="grid places">${AREAS.map(a => `<li><h3>${a}</h3><p>Home plans, one-time visits, mosquito or tick control and commercial service.</p></li>`).join("")}</ul><div class="plainbox wide"><h2>Not sure if you're in our area?</h2><p>Send your ZIP code with the form or call, and we'll tell you.</p>${ctas}</div></section><section class="band glow">${eye("Our services")}<h2>What we can help with</h2>${svcCards}</section>${last}`);
+  top([["Service areas"]], "Pest control <em>across Northern Virginia</em>", "We serve homes and businesses in four counties and two cities.", ctas, "homes") +
+  `<section class="band">${head("Where we work", "Home plans, one-time visits, mosquito or tick control and commercial service, in all six areas.")}<ul class="places">${AREAS.map(a => `<li>${ic("map-pin")}<h3>${a}</h3></li>`).join("")}</ul><div class="strip"><div><h2>Not sure if you're in our area?</h2><p>Send your ZIP code with the form or call, and we'll tell you.</p></div>${ctas}</div></section><section class="band soft">${head("What we can help with")}${svcCards()}</section>${last}`);
 
 inner("/about/", "About us | Sentinel Pest Control", "Sentinel Pest Control is locally owned in Northern Virginia and licensed in Virginia, Pesticide Business License #17232.", [["About"]],
-  top([["About"]], "Your property. <em>Our watch.</em>", "Sentinel Pest Control is a locally owned company protecting homes, yards and businesses in Northern Virginia.", ctas) +
-  `<section class="band duo mid"><img class="round" src="/assets/truck.jpg" alt="White Sentinel Pest Control service truck parked outside a brick house at dusk" width="1254" height="448"><div>${eye("Who we are")}<h2>Local, licensed and easy to reach</h2><p class="lead">We look after homes, yards and businesses across four counties, Manassas and Manassas Park. Our business is licensed in Virginia under Pesticide Business License #17232, and that number is on our truck.</p></div></section>
-<section class="band glow"><h2>What you can expect from us</h2>${three([["Clear prices", "Home plan prices are on this website, with the terms beside them. Business quotes say what is included before work begins."], ["Free inspections", "Inspections cost $0 for everyone, and you don't have to buy anything."], ["Straight answers", "We explain what we found, what we recommend and what each plan does and doesn't cover."]])}</section>${visit}${areas}<div class="gap"></div>${last}`);
+  top([["About"]], "Your property. <em>Our watch.</em>", "Sentinel Pest Control is a locally owned company protecting homes, yards and businesses in Northern Virginia.", ctas, "homes") +
+  `<section class="band local"><img src="/assets/truck.jpg" alt="White Sentinel Pest Control service truck parked outside a brick house at dusk" width="1254" height="448"><div><h2>Local, licensed and easy to reach</h2><p class="lead">We look after homes, yards and businesses across four counties, Manassas and Manassas Park. Our business is licensed in Virginia under Pesticide Business License #17232, and that number is on our truck.</p>${areaChips}</div></section>
+<section class="band soft">${head("What you can expect from us")}${three([["Clear prices", "Home plan prices are on this website, with the terms beside them. Business quotes say what is included before work begins."], ["Free inspections", "Inspections cost $0 for everyone, and you don't have to buy anything."], ["Straight answers", "We explain what we found, what we recommend and what each plan does and doesn't cover."]])}</section>${visit.replace("band soft", "band")}${last}`);
 
 inner("/faq/", "Pest control questions and answers | Sentinel Pest Control", "Answers about free inspections, home plans, return visits, yard treatments, wasp nests and commercial service.", [["FAQ"]],
-  top([["FAQ"]], "Questions <em>and answers</em>", `Can't find yours? Call <a href="${TELHREF}">${TEL}</a>.`) +
-  `<section class="band faq left">${Object.entries(FAQ).map(([h, a]) => `<h2>${h}</h2>${faqList(a)}`).join("")}</section>${last}`,
+  top([["FAQ"]], "Questions <em>and answers</em>", `Can't find yours? Call <a href="${TELHREF}">${TEL}</a>.`, ctas, "visit") +
+  Object.entries(FAQ).map(([h, a], i) => `<section class="band faq${i % 2 ? " soft" : ""}"><div><h2>${h}</h2></div>${faqList(a)}</section>`).join("") + last,
   {ld: [{"@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqAll.map(([q, a]) => ({"@type": "Question", name: q, acceptedAnswer: {"@type": "Answer", text: a}}))}]});
 
 inner("/founding-member/", "Founding Member Special: 10% off | Sentinel Pest Control", "The first 150 qualifying customers save 10% in their first year on Shield 365 or Total Defense, with a 3-year base price lock.", [["Founding Member offer"]],
-  top([["Founding Member offer"]], "Save 10% <em>as a Founding Member</em>", "We're celebrating our launch with a discount for the first 150 qualifying customers, plus a base price locked in for three years.", `<div class="row">${btn(ask({plan: "Shield 365", founding: "yes"}), "Claim my discount")}${call("ghost")}</div>`) +
-  `<section class="band"><h2>What you pay in the first year</h2><div class="tbl"><table><thead><tr><th scope="col">Plan</th><th scope="col">Initial service</th><th scope="col">Monthly, 12 months</th><th scope="col">You save</th></tr></thead><tbody><tr><th scope="row">Shield 365</th><td data-l="Initial service"><s>$229</s> $206.10</td><td data-l="Monthly, 12 months"><s>$55</s> $49.50</td><td data-l="You save"><b>$88.90</b></td></tr><tr><th scope="row">Total Defense</th><td data-l="Initial service"><s>$279</s> $251.10</td><td data-l="Monthly, 12 months"><s>$99</s> $89.10</td><td data-l="You save"><b>$146.70</b></td></tr></tbody></table></div></section>${founding}<div class="gap"></div>${last}`);
+  top([["Founding Member offer"]], "Save 10% <em>as a Founding Member</em>", "We're celebrating our launch with a discount for the first 150 qualifying customers, plus a base price locked in for three years.", `<div class="row">${btn(ask({plan: "Shield 365", founding: "yes"}), "Claim my discount")}${call("ghost")}</div>`, "family") +
+  `<section class="band">${head("What you pay in the first year")}<div class="tbl"><table><thead><tr><th scope="col">Plan</th><th scope="col">Initial service</th><th scope="col">Monthly, 12 months</th><th scope="col">You save</th></tr></thead><tbody><tr><th scope="row">Shield 365</th><td data-l="Initial service"><s>$229</s> $206.10</td><td data-l="Monthly, 12 months"><s>$55</s> $49.50</td><td data-l="You save"><b>$88.90</b></td></tr><tr><th scope="row">Total Defense</th><td data-l="Initial service"><s>$279</s> $251.10</td><td data-l="Monthly, 12 months"><s>$99</s> $89.10</td><td data-l="You save"><b>$146.70</b></td></tr></tbody></table></div><p class="small">Annual service agreement required. The discount applies to the initial service and the first 12 monthly payments. Regular base rates apply after that, during the three-year base price lock. Standard pricing applies to detached homes up to 4,000 sq. ft. Additional restrictions apply.</p></section><section class="band soft">${head("What each plan includes")}${compare()}</section>${last}`);
 
 inner("/free-inspection/", "Free pest inspection and contact | Sentinel Pest Control", `Request a free pest inspection in Northern Virginia or call ${TEL}. $0 inspection fee, no purchase required.`, [["Contact"]],
-  top([["Contact"]], "Request your <em>free inspection</em>", "Tell us what you saw and we'll contact you to discuss it. There's no inspection fee and nothing to buy.", `<ul class="contact"><li><b>Call</b><a href="${TELHREF}">${TEL}</a></li><li><b>Email</b><a href="mailto:${MAIL}">${MAIL}</a></li><li data-bookrow hidden><b>Book</b><a data-book hidden>Schedule online</a></li><li><b>Area</b><span>Northern Virginia</span></li></ul>`, form()) +
-  `<section class="band"><h2>How to prepare for your visit</h2><ul class="grid">${[["Note what you saw", "Write down where and when you saw pests. Photos help if the activity comes and goes."], ["Clear the way", "Move small items so we can reach the area. There's no need to move heavy furniture."], ["Plan for pets", "Keep pets away from the areas being inspected, and tell us about locked gates."], ["Leave evidence in place", "Don't disturb nests or droppings, so we can look at them safely."]].map(([h, t]) => `<li><h3>${h}</h3><p>${t}</p></li>`).join("")}</ul></section>${visit.replace(/<a class="btn.*?<\/a>/, "")}`);
+  top([["Contact"]], "Request your <em>free inspection</em>", "Tell us what you saw and we'll contact you to discuss it. There's no inspection fee and nothing to buy.", `<ul class="contact"><li><a href="${TELHREF}">${ic("phone")}<span><small>Call</small>${TEL}</span></a></li><li><a href="mailto:${MAIL}">${ic("mail")}<span><small>Email</small>${MAIL}</span></a></li><li><a href="/service-areas/">${ic("map-pin")}<span><small>Area</small>Northern Virginia</span></a></li></ul>`, "", form()) +
+  `<section class="band">${head("How to prepare for your visit")}<ul class="three four">${[["Note what you saw", "Write down where and when you saw pests. Photos help if the activity comes and goes."], ["Clear the way", "Move small items so we can reach the area. There's no need to move heavy furniture."], ["Plan for pets", "Keep pets away from the areas being inspected, and tell us about locked gates."], ["Leave evidence in place", "Don't disturb nests or droppings, so we can look at them safely."]].map(([h, t]) => `<li><h3>${h}</h3><p>${t}</p></li>`).join("")}</ul></section>${visit}`);
 
 inner("/privacy/", "Privacy | Sentinel Pest Control", "How Sentinel Pest Control uses the details you send us.", [["Privacy"]],
   top([["Privacy"]], "Privacy", "How we use the details you send us.") + `<section class="band prose"><p>When you request an inspection or service, we collect the details you submit so our team can respond and discuss your request. Requests are stored in a database hosted by Cloudflare, and our team opens them with a password. To block spam, we also keep a scrambled form of your network address for a short time.</p><p>The Sentinel customer portal is provided through a third-party service. It handles sign-in, account information and its own cookies. Details you enter there are sent directly to that provider and managed in Sentinel's system.</p><p>For questions about your information, email <a href="mailto:${MAIL}">${MAIL}</a> or call <a href="${TELHREF}">${TEL}</a>.</p></section>`);
-add({path: "/404.html", noindex: true, title: "Page not found | Sentinel Pest Control", desc: "This page doesn't exist.", body: top([["Not found"]], "We couldn't find that page", "It may have moved. Try one of these instead.", ctas) + `<section class="band">${svcCards}</section>`});
+add({path: "/404.html", noindex: true, title: "Page not found | Sentinel Pest Control", desc: "This page doesn't exist.", body: top([["Not found"]], "We couldn't find that page", "It may have moved. Try one of these instead.", ctas) + `<section class="band">${svcCards()}</section>`});
 
 /* ---------- write ---------- */
 for (const d of ["services", "pests", "service-areas", "about", "faq", "founding-member", "free-inspection", "privacy"]) rmSync("public/" + d, {recursive: true, force: true});

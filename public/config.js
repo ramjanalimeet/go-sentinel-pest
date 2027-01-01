@@ -6,8 +6,6 @@ window.SITE = {
   // Requests are saved to the dashboard (/dashboard/). To also get each one by
   // email, put a Formspree form URL here.
   formEndpoint: "",
-  // An outside scheduler. Empty, because bookings now go to the dashboard.
-  bookingUrl: "",
   // This page lives on the current site. If this site replaces it, put the
   // direct portal link here, or leave empty to hide it.
   portalUrl: "https://gosentinelpest.com/#customer-portal",

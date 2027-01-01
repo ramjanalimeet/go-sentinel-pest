@@ -81,6 +81,27 @@ const list = async (url, env) => {
   return json({bookings: rows.results.slice(0, 50), more: rows.results.length > 50, counts: Object.fromEntries(counts.results.map(c => [c.status, c.n]))});
 };
 
+// Figures for the overview and analytics pages. The browser groups the times by its own days.
+const stats = async env => {
+  const since = Date.now() - 31 * 864e5, top = c => env.DB.prepare(`SELECT ${c} k, COUNT(*) n FROM bookings GROUP BY ${c} ORDER BY n DESC, k LIMIT 10`);
+  const r = await env.DB.batch([env.DB.prepare("SELECT created_at t FROM bookings WHERE created_at > ? ORDER BY id DESC LIMIT 5000").bind(since), top("plan"), top("pest"), top("zip"), top("status")]);
+  return json({recent: r[0].results.map(x => x.t), plan: r[1].results, pest: r[2].results, zip: r[3].results, status: r[4].results});
+};
+
+const calendar = async (url, env) => {
+  const m = url.searchParams.get("month") || "";
+  if (!/^\d{4}-\d\d$/.test(m)) return fail(400, "Please choose a month.");
+  const {results} = await env.DB.prepare("SELECT * FROM bookings WHERE preferred_date >= ? AND preferred_date <= ? ORDER BY preferred_date, id LIMIT 1000").bind(m + "-01", m + "-31").all();
+  return json({bookings: results});
+};
+
+// One row per phone number, newest details first
+const customers = async (url, env) => {
+  const q = (url.searchParams.get("q") || "").trim().slice(0, 100), digits = "replace(replace(replace(replace(replace(replace(phone, '(', ''), ')', ''), '-', ''), ' ', ''), '.', ''), '+', '')";
+  const {results} = await env.DB.prepare(`SELECT MAX(id) id, COUNT(*) total, name, phone, email, zip, plan, created_at FROM bookings ${q ? "WHERE " + ["name", "phone", "email", "zip"].map(c => `instr(lower(${c}), lower(?)) > 0`).join(" OR ") : ""} GROUP BY substr(${digits}, -10) ORDER BY id DESC LIMIT 300`).bind(...(q ? Array(4).fill(q) : [])).all();
+  return json({customers: results});
+};
+
 const csv = async env => {
   // A leading = + - or @ would run as a formula in a spreadsheet
   const cell = v => { v = String(v ?? ""); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
@@ -108,6 +129,9 @@ const route = async (request, env, url) => {
   if (path === "/api/logout" && method === "POST") return json({ok: true}, 200, cookie("", 0));
   if (!await loggedIn(request, env.DASHBOARD_PASSWORD)) return fail(401, "Please log in.");
   if (path === "/api/bookings" && method === "GET") return list(url, env);
+  if (path === "/api/stats" && method === "GET") return stats(env);
+  if (path === "/api/calendar" && method === "GET") return calendar(url, env);
+  if (path === "/api/customers" && method === "GET") return customers(url, env);
   if (path === "/api/bookings.csv" && method === "GET") return csv(env);
   const id = /^\/api\/bookings\/(\d{1,15})$/.exec(path)?.[1];
   if (id && method === "PATCH") return change(request, env, +id);

@@ -21,4 +21,6 @@ If this site replaces the current one, also set a direct `portalUrl` link.
 
 The home page video is made from `video/`: `voice.py` records the narration and writes `timing.json`, `video.html` holds the scenes, and `node render.js voice.wav out.mp4` renders it. `worker.js` serves the video in parts, which Safari needs.
 
+Photos in `public/assets/img/` come from Pexels, free for commercial use (IDs): 6422928 (hero), 7180053, 928276, 1038027, 4716888, 8020441, 928976, 12972049, 5178060, 32497162, 10045063, 6429597, 5813742, 7014596, 8293667, plus frames from videos 4770380 and 7584762. `silverfish.webp` shows pipes under a sink, because no free silverfish photo was found. Icons are from Lucide (ISC license).
+
 Footage and photos in `video/footage/` are free for commercial use. From Pexels (IDs): 4108555, 9118984, 4770380, 5467313, 7584762, 3768941 (video), 31763539, 32497162, 8293642, 8293667, 8293680, 7014596, 5813742, 10045063, 12972049 (photos). From Mixkit, free license: 4820. The people shown are not Sentinel staff or customers. The voice is Kokoro (`am_michael`), Apache 2.0.
