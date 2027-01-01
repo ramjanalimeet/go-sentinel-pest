@@ -29,7 +29,7 @@
 </div></header>
 
 <main id="main">
-<section class="band phero"><div><nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-current="page">Privacy</span></nav><h1>Privacy</h1><p class="lead">How we use the details you send us.</p></div></section><section class="band prose"><p>When you request an inspection or service, we collect the details you submit so our team can respond and discuss your request.</p><p>The Sentinel customer portal and online scheduler are provided through a third-party service. It handles sign-in, account information, inspection booking details and its own cookies. Details you enter there are sent directly to that provider and managed in Sentinel's scheduling system.</p><p>For questions about your information, email <a href="mailto:contact@gosentinelpest.com">contact@gosentinelpest.com</a> or call <a href="tel:+18339337378">(833) 933-7378</a>.</p></section>
+<section class="band phero"><div><nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-current="page">Privacy</span></nav><h1>Privacy</h1><p class="lead">How we use the details you send us.</p></div></section><section class="band prose"><p>When you request an inspection or service, we collect the details you submit so our team can respond and discuss your request. Requests are stored in a database hosted by Cloudflare, and our team opens them with a password. To block spam, we also keep a scrambled form of your network address for a short time.</p><p>The Sentinel customer portal is provided through a third-party service. It handles sign-in, account information and its own cookies. Details you enter there are sent directly to that provider and managed in Sentinel's system.</p><p>For questions about your information, email <a href="mailto:contact@gosentinelpest.com">contact@gosentinelpest.com</a> or call <a href="tel:+18339337378">(833) 933-7378</a>.</p></section>
 </main>
 
 <footer class="band"><div class="cols">
@@ -40,6 +40,34 @@
   <div><h2>Get in touch</h2><ul><li><a href="tel:+18339337378">(833) 933-7378</a></li><li><a href="mailto:contact@gosentinelpest.com">contact@gosentinelpest.com</a></li><li><a href="/free-inspection/#quote">Request an inspection</a></li></ul></div>
 </div><p class="copy">&copy; 2026 Sentinel Pest Control</p></footer>
 <div class="bar"><a class="btn light" href="tel:+18339337378">Call now</a><a class="btn" href="/free-inspection/#quote">Free inspection</a></div>
+<dialog id="book" aria-labelledby="book-t"><form id="bform" novalidate>
+  <div class="bhead"><div><p id="book-n">Step 1 of 3</p><h2 id="book-t" tabindex="-1">Choose your service</h2></div><button type="button" class="x" data-close aria-label="Close"></button><div class="prog"><i></i></div></div>
+  <div class="bbody">
+    <section data-step="Choose your service">
+      <p>Your inspection is free whichever you pick, and you can change your mind later.</p>
+      <div class="picks"><label class="wide"><input type="radio" name="plan" value="Not sure" checked><span><strong>I'm not sure yet</strong><small>Inspect first, then recommend what fits</small></span></label><label><input type="radio" name="plan" value="Essentials"><span><strong>Essentials</strong><small>Seasonal home care</small><span class="amt"><b>$45</b> a month</span><small>$179 initial fee</small></span></label><label class="pop"><input type="radio" name="plan" value="Shield 365"><span><strong>Shield 365</strong><small>Year-round home care</small><span class="amt"><b>$55</b> a month</span><small>$229 initial fee</small></span></label><label><input type="radio" name="plan" value="Total Defense"><span><strong>Total Defense</strong><small>Home and yard</small><span class="amt"><b>$99</b> a month</span><small>$279 initial fee</small></span></label><label><input type="radio" name="plan" value="Yard Defense"><span><strong>Yard Defense</strong><small>Mosquito or tick control</small><span class="amt">From <b>$79</b> a visit</span></span></label><label><input type="radio" name="plan" value="Strike Response"><span><strong>Strike Response</strong><small>One-time visit</small><span class="amt">From <b>$129</b></span></span></label><label><input type="radio" name="plan" value="Commercial Shield"><span><strong>Commercial Shield</strong><small>For your business</small><span class="amt"><b>By quote</b></span></span></label></div>
+      <label class="check" id="b-founding" hidden><input type="checkbox" name="founding" value="yes"><span>I'm interested in the Founding Member Discount: 10% off the first year for the first 150 qualifying customers</span></label>
+    </section>
+    <section data-step="What and when" hidden>
+      <fieldset><legend>What did you see?</legend><div class="pills"><label><input type="radio" name="pest" value="Not sure" checked><span>Not sure</span></label><label><input type="radio" name="pest" value="Mice"><span>Mice</span></label><label><input type="radio" name="pest" value="Ants"><span>Ants</span></label><label><input type="radio" name="pest" value="Spiders"><span>Spiders</span></label><label><input type="radio" name="pest" value="Silverfish"><span>Silverfish</span></label><label><input type="radio" name="pest" value="Crickets"><span>Crickets</span></label><label><input type="radio" name="pest" value="Centipedes"><span>Centipedes</span></label><label><input type="radio" name="pest" value="Wasps"><span>Wasps</span></label><label><input type="radio" name="pest" value="Mosquitoes or ticks"><span>Mosquitoes or ticks</span></label><label><input type="radio" name="pest" value="Something else"><span>Something else</span></label></div></fieldset>
+      <div class="two"><label>Preferred date <small>(optional)</small><input type="date" name="date"></label><fieldset><legend>Time of day</legend><div class="pills"><label><input type="radio" name="time" value="Any time" checked><span>Any time</span></label><label><input type="radio" name="time" value="Morning"><span>Morning</span></label><label><input type="radio" name="time" value="Afternoon"><span>Afternoon</span></label></div></fieldset></div>
+      <label>Anything we should know? <small>(optional)</small><textarea name="comments" rows="2" maxlength="2000" placeholder="Where you saw it, pets, type of property"></textarea></label>
+    </section>
+    <section data-step="Your details" hidden>
+      <p class="sum" id="b-sum"></p>
+      <div class="two">
+        <label>Full name<input class="i-user" name="name" autocomplete="name" maxlength="200" required></label>
+        <label>Phone number<input class="i-phone" name="phone" type="tel" autocomplete="tel" placeholder="(703) 555-0123" pattern="[0-9+\(\)\-. ]{10,}" title="Phone number with area code" required></label>
+        <label>ZIP code<input class="i-pin" name="zip" inputmode="numeric" autocomplete="postal-code" placeholder="22030" pattern="[0-9]{5}" maxlength="5" title="5-digit ZIP code" required></label>
+        <label>Email <small>(optional)</small><input class="i-mail" name="email" type="email" autocomplete="email" maxlength="200"></label>
+      </div>
+      <label class="check"><input type="checkbox" name="consent" value="yes" required><span>Sentinel Pest Control may contact me about this request. I've read the <a href="/privacy/" target="_blank">privacy policy</a>.</span></label>
+      <input class="trap" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+    </section>
+    <section data-step="Request received" hidden class="done"><i></i><p class="lead" id="b-done"></p><div class="row"><button type="button" class="btn big" data-close>Done</button><a class="btn big ghost call" href="tel:+18339337378">Call (833) 933-7378</a></div></section>
+  </div>
+  <div class="bfoot"><button type="button" class="btn big ghost" id="b-back" hidden>Back</button><p id="b-status" role="status"></p><button class="btn big" id="b-next">Continue</button></div>
+</form></dialog>
 <script src="/config.js"></script>
 <script src="/app.js"></script>
 </body>

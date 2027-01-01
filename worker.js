@@ -1,11 +1,15 @@
-// Serves videos in parts (HTTP Range). Static assets ignore Range, and Safari won't play a video without it.
+import {api} from "./api.js";
+
+// /api/ is the booking API. The rest serves videos in parts (HTTP Range). Static assets ignore Range, and Safari won't play a video without it.
 export default {
   async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname.startsWith("/api/")) return api(request, env, url);
     const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get("Range") || "");
     const headers = new Headers(request.headers);
     if (range) { headers.delete("If-None-Match"); headers.delete("Range"); }
     const res = await env.ASSETS.fetch(new Request(request, {headers}));
-    if (!new URL(request.url).pathname.endsWith(".mp4") || res.status !== 200 || request.method !== "GET") return res;
+    if (!url.pathname.endsWith(".mp4") || res.status !== 200 || request.method !== "GET") return res;
     const out = new Headers(res.headers);
     out.set("Accept-Ranges", "bytes");
     if (!range || (!range[1] && !range[2])) return new Response(res.body, {headers: out});

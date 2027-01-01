@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bookings | Sentinel Pest Control</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/assets/shield.png">
+<link rel="stylesheet" href="/dashboard/dashboard.css">
+</head>
+<body>
+<main id="login" hidden><form id="lform">
+  <img src="/assets/logo.png" alt="Sentinel Pest Control" width="389" height="104">
+  <h1>Bookings dashboard</h1>
+  <label for="pw">Password</label>
+  <input id="pw" type="password" autocomplete="current-password" required>
+  <button class="btn">Log in</button>
+  <p id="lmsg" role="alert"></p>
+</form></main>
+
+<div id="app" hidden>
+  <header><img src="/assets/logo-white.png" alt="Sentinel Pest Control" width="389" height="104"><nav><a href="/">View website</a><button type="button" id="out">Log out</button></nav></header>
+  <main>
+    <div class="head"><div><h1>Bookings</h1><p id="sub"></p></div><a class="btn ghost" href="/api/bookings.csv" download>Download spreadsheet</a></div>
+    <div class="tabs" id="tabs" role="group" aria-label="Filter by status"></div>
+    <label class="find"><span class="sr">Search bookings</span><input id="q" type="search" placeholder="Search by name, phone, ZIP or service" autocomplete="off"></label>
+    <p id="msg" role="status"></p>
+    <div class="list" id="list"></div>
+    <button type="button" class="btn ghost" id="more" hidden>Show more</button>
+  </main>
+</div>
+
+<dialog id="d" aria-labelledby="d-name"><div class="panel">
+  <div class="ptop"><p id="d-no"></p><button type="button" class="x" id="d-x" aria-label="Close"></button></div>
+  <h2 id="d-name"></h2>
+  <div class="acts"><a class="btn" id="d-call">Call</a><a class="btn ghost" id="d-text">Text</a><a class="btn ghost" id="d-mail">Email</a></div>
+  <h3>Status</h3><div class="sts" id="d-sts" role="group" aria-label="Status"></div>
+  <dl id="d-info"></dl>
+  <label for="d-notes">Team notes</label><textarea id="d-notes" rows="4" maxlength="5000" placeholder="Only your team sees this"></textarea>
+  <div class="save"><button type="button" class="btn" id="d-save">Save notes</button><p id="d-msg" role="status"></p></div>
+  <button type="button" class="del" id="d-del">Delete this booking</button>
+</div></dialog>
+<script src="/dashboard/dashboard.js"></script>
+</body>
+</html>

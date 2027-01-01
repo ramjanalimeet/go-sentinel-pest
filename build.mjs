@@ -63,20 +63,52 @@ const form = (planName = "Not sure", h = "h2") => `<form id="quote" data-plan="$
     <div><${h}>Get your free inspection</${h}><p>Tell us what you saw and we'll contact you.</p></div>
     <div class="two">
       <label for="name">Full name <b class="req">*</b><input class="i-user" id="name" name="name" placeholder="Your name" autocomplete="name" maxlength="200" required></label>
-      <label for="phone">Phone number <b class="req">*</b><input class="i-phone" id="phone" name="phone" placeholder="(703) 555-0123" type="tel" autocomplete="tel" pattern="[0-9+()\\-. ]{10,}" title="Phone number with area code" required></label>
-      <label for="pest">What did you see?<select class="i-bug" id="pest" name="pest_concern">${["Not sure", ...PESTS.map(p => p.id), "Something else"].map(x => `<option>${x}</option>`).join("")}</select></label>
+      <label for="phone">Phone number <b class="req">*</b><input class="i-phone" id="phone" name="phone" placeholder="(703) 555-0123" type="tel" autocomplete="tel" pattern="[0-9+\\(\\)\\-. ]{10,}" title="Phone number with area code" required></label>
+      <label for="pest">What did you see?<select class="i-bug" id="pest" name="pest">${["Not sure", ...PESTS.map(p => p.id), "Something else"].map(x => `<option>${x}</option>`).join("")}</select></label>
       <label for="zip">ZIP code <b class="req">*</b><input class="i-pin" id="zip" name="zip" placeholder="22030" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}" maxlength="5" title="5-digit ZIP code" required></label>
       <label for="email">Email <small>(optional)</small><input class="i-mail" id="email" name="email" placeholder="you@example.com" type="email" autocomplete="email"></label>
-      <label for="plan">Service<select class="i-shield" id="plan" name="recommended_package">${["Not sure", ...Object.keys(PLANS), "Yard Defense", "Strike Response", "Commercial Shield", "Commercial Strike", "Outdoor Defense"].map(x => `<option${x === planName ? " selected" : ""}>${x}</option>`).join("")}</select></label>
+      <label for="plan">Service<select class="i-shield" id="plan" name="plan">${["Not sure", ...Object.keys(PLANS), "Yard Defense", "Strike Response", "Commercial Shield", "Commercial Strike", "Outdoor Defense"].map(x => `<option${x === planName ? " selected" : ""}>${x}</option>`).join("")}</select></label>
     </div>
     <label for="notes">Message <small>(optional)</small><textarea id="notes" name="comments" rows="2" maxlength="2000" placeholder="Where you saw it, pets, type of property"></textarea></label>
-    <label class="check" id="founding-row" hidden><input type="checkbox" id="founding-in" name="founding_interest" value="yes"><span>I'm interested in the Founding Member Discount</span></label>
+    <label class="check" id="founding-row" hidden><input type="checkbox" id="founding-in" name="founding" value="yes"><span>I'm interested in the Founding Member Discount</span></label>
     <label class="check"><input type="checkbox" id="consent" name="consent" value="yes" required><span>Sentinel Pest Control may contact me about this request. I've read the <a href="/privacy/">privacy policy</a>.</span></label>
     <input class="trap" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
     <button class="btn big">Request my free inspection</button>
     <p id="status" role="status"></p>
     <p class="small">No purchase required. A request does not confirm an appointment.</p>
   </form>`;
+
+// Booking pop-up. Opens from every "free inspection" link; without JavaScript those links go to the form page.
+const PICK = [...Object.entries(PLANS).map(([n, p]) => [n, p.sub, `<b>${p.price}</b> a month`, p.fee, p.main]), ["Yard Defense", "Mosquito or tick control", "From <b>$79</b> a visit"], ["Strike Response", "One-time visit", "From <b>$129</b>"], ["Commercial Shield", "For your business", "<b>By quote</b>"]];
+const radios = (name, list) => `<div class="pills">${list.map((x, i) => `<label><input type="radio" name="${name}" value="${x}"${i ? "" : " checked"}><span>${x}</span></label>`).join("")}</div>`;
+const booking = `<dialog id="book" aria-labelledby="book-t"><form id="bform" novalidate>
+  <div class="bhead"><div><p id="book-n">Step 1 of 3</p><h2 id="book-t" tabindex="-1">Choose your service</h2></div><button type="button" class="x" data-close aria-label="Close"></button><div class="prog"><i></i></div></div>
+  <div class="bbody">
+    <section data-step="Choose your service">
+      <p>Your inspection is free whichever you pick, and you can change your mind later.</p>
+      <div class="picks"><label class="wide"><input type="radio" name="plan" value="Not sure" checked><span><strong>I'm not sure yet</strong><small>Inspect first, then recommend what fits</small></span></label>${PICK.map(([n, s, p, f, m]) => `<label${m ? ' class="pop"' : ""}><input type="radio" name="plan" value="${n}"><span><strong>${n}</strong><small>${s}</small><span class="amt">${p}</span>${f ? `<small>${f}</small>` : ""}</span></label>`).join("")}</div>
+      <label class="check" id="b-founding" hidden><input type="checkbox" name="founding" value="yes"><span>I'm interested in the Founding Member Discount: 10% off the first year for the first 150 qualifying customers</span></label>
+    </section>
+    <section data-step="What and when" hidden>
+      <fieldset><legend>What did you see?</legend>${radios("pest", ["Not sure", ...PESTS.map(p => p.id), "Something else"])}</fieldset>
+      <div class="two"><label>Preferred date <small>(optional)</small><input type="date" name="date"></label><fieldset><legend>Time of day</legend>${radios("time", ["Any time", "Morning", "Afternoon"])}</fieldset></div>
+      <label>Anything we should know? <small>(optional)</small><textarea name="comments" rows="2" maxlength="2000" placeholder="Where you saw it, pets, type of property"></textarea></label>
+    </section>
+    <section data-step="Your details" hidden>
+      <p class="sum" id="b-sum"></p>
+      <div class="two">
+        <label>Full name<input class="i-user" name="name" autocomplete="name" maxlength="200" required></label>
+        <label>Phone number<input class="i-phone" name="phone" type="tel" autocomplete="tel" placeholder="(703) 555-0123" pattern="[0-9+\\(\\)\\-. ]{10,}" title="Phone number with area code" required></label>
+        <label>ZIP code<input class="i-pin" name="zip" inputmode="numeric" autocomplete="postal-code" placeholder="22030" pattern="[0-9]{5}" maxlength="5" title="5-digit ZIP code" required></label>
+        <label>Email <small>(optional)</small><input class="i-mail" name="email" type="email" autocomplete="email" maxlength="200"></label>
+      </div>
+      <label class="check"><input type="checkbox" name="consent" value="yes" required><span>Sentinel Pest Control may contact me about this request. I've read the <a href="/privacy/" target="_blank">privacy policy</a>.</span></label>
+      <input class="trap" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+    </section>
+    <section data-step="Request received" hidden class="done"><i></i><p class="lead" id="b-done"></p><div class="row"><button type="button" class="btn big" data-close>Done</button><a class="btn big ghost call" href="${TELHREF}">Call ${TEL}</a></div></section>
+  </div>
+  <div class="bfoot"><button type="button" class="btn big ghost" id="b-back" hidden>Back</button><p id="b-status" role="status"></p><button class="btn big" id="b-next">Continue</button></div>
+</form></dialog>`;
 
 const crumbs = c => `<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a>${c.map(([t, u]) => u ? `<a href="${u}">${t}</a>` : `<span aria-current="page">${t}</span>`).join("")}</nav>`;
 const top = (c, h1, lead, extra = "", aside = "") => `<section class="band phero${aside ? " split" : ""}"><div>${crumbs(c)}<h1>${h1}</h1><p class="lead">${lead}</p>${extra}</div>${aside}</section>`;
@@ -131,6 +163,7 @@ ${body}
   <div><h2>Get in touch</h2><ul><li><a href="${TELHREF}">${TEL}</a></li><li><a href="mailto:${MAIL}">${MAIL}</a></li><li><a href="${ask()}">Request an inspection</a></li></ul></div>
 </div><p class="copy">&copy; 2026 Sentinel Pest Control</p></footer>
 <div class="bar"><a class="btn light" href="${TELHREF}">Call now</a><a class="btn" href="${ask()}">Free inspection</a></div>
+${booking}
 <script src="/config.js"></script>
 <script src="/app.js"></script>
 </body>
@@ -232,7 +265,7 @@ inner("/free-inspection/", "Free pest inspection and contact | Sentinel Pest Con
   `<section class="band"><h2>How to prepare for your visit</h2><ul class="grid">${[["Note what you saw", "Write down where and when you saw pests. Photos help if the activity comes and goes."], ["Clear the way", "Move small items so we can reach the area. There's no need to move heavy furniture."], ["Plan for pets", "Keep pets away from the areas being inspected, and tell us about locked gates."], ["Leave evidence in place", "Don't disturb nests or droppings, so we can look at them safely."]].map(([h, t]) => `<li><h3>${h}</h3><p>${t}</p></li>`).join("")}</ul></section>${visit.replace(/<a class="btn.*?<\/a>/, "")}`);
 
 inner("/privacy/", "Privacy | Sentinel Pest Control", "How Sentinel Pest Control uses the details you send us.", [["Privacy"]],
-  top([["Privacy"]], "Privacy", "How we use the details you send us.") + `<section class="band prose"><p>When you request an inspection or service, we collect the details you submit so our team can respond and discuss your request.</p><p>The Sentinel customer portal and online scheduler are provided through a third-party service. It handles sign-in, account information, inspection booking details and its own cookies. Details you enter there are sent directly to that provider and managed in Sentinel's scheduling system.</p><p>For questions about your information, email <a href="mailto:${MAIL}">${MAIL}</a> or call <a href="${TELHREF}">${TEL}</a>.</p></section>`);
+  top([["Privacy"]], "Privacy", "How we use the details you send us.") + `<section class="band prose"><p>When you request an inspection or service, we collect the details you submit so our team can respond and discuss your request. Requests are stored in a database hosted by Cloudflare, and our team opens them with a password. To block spam, we also keep a scrambled form of your network address for a short time.</p><p>The Sentinel customer portal is provided through a third-party service. It handles sign-in, account information and its own cookies. Details you enter there are sent directly to that provider and managed in Sentinel's system.</p><p>For questions about your information, email <a href="mailto:${MAIL}">${MAIL}</a> or call <a href="${TELHREF}">${TEL}</a>.</p></section>`);
 add({path: "/404.html", noindex: true, title: "Page not found | Sentinel Pest Control", desc: "This page doesn't exist.", body: top([["Not found"]], "We couldn't find that page", "It may have moved. Try one of these instead.", ctas) + `<section class="band">${svcCards}</section>`});
 
 /* ---------- write ---------- */
