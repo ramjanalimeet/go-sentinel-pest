@@ -37,25 +37,44 @@ const body = async request => {
   try { const d = JSON.parse(t); return d && typeof d === "object" && !Array.isArray(d) ? d : null; } catch { return null; }
 };
 
+// Checks the details of a booking. Gives back {b} or {error}.
+const check = d => {
+  const no = error => ({error});
+  const s = (k, max) => typeof d[k] === "string" ? d[k].trim().slice(0, max) : "";
+  const b = {name: s("name", 200), phone: s("phone", 40), email: s("email", 200), zip: s("zip", 10), plan: s("plan", 40) || "Not sure", pest: s("pest", 60), date: s("date", 10), time: s("time", 20), comments: s("comments", 2000)};
+  if (!b.name) return no("Please enter a name.");
+  if (!/^[0-9+()\-. ]+$/.test(b.phone) || b.phone.replace(/\D/g, "").length < 10) return no("Please enter a phone number with area code.");
+  if (!/^\d{5}$/.test(b.zip)) return no("Please enter a 5-digit ZIP code.");
+  if (b.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(b.email)) return no("Please check the email address.");
+  if (!PLANS.includes(b.plan)) return no("Please choose a service.");
+  if (b.date && (!/^\d{4}-\d\d-\d\d$/.test(b.date) || isNaN(Date.parse(b.date)))) return no("Please check the date.");
+  if (b.time && !TIMES.includes(b.time)) return no("Please choose a time of day.");
+  b.founding = d.founding === "yes" && ["Shield 365", "Total Defense"].includes(b.plan) ? 1 : 0;
+  return {b};
+};
+const insert = async (env, b, status) => {
+  const now = Date.now();
+  return env.DB.prepare("INSERT INTO bookings (created_at, updated_at, status, name, phone, email, zip, plan, pest, founding, preferred_date, preferred_time, comments) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *")
+    .bind(now, now, status, b.name, b.phone, b.email, b.zip, b.plan, b.pest, b.founding, b.date, b.time, b.comments).first();
+};
+
 const create = async (request, env) => {
   const d = await body(request);
   if (!d) return fail(400, "That request couldn't be read.");
   if (d._gotcha) return json({ok: true});
-  const s = (k, max) => typeof d[k] === "string" ? d[k].trim().slice(0, max) : "";
-  const b = {name: s("name", 200), phone: s("phone", 40), email: s("email", 200), zip: s("zip", 10), plan: s("plan", 40) || "Not sure", pest: s("pest", 60), date: s("date", 10), time: s("time", 20), comments: s("comments", 2000)};
-  if (!b.name) return fail(400, "Please enter your name.");
-  if (!/^[0-9+()\-. ]+$/.test(b.phone) || b.phone.replace(/\D/g, "").length < 10) return fail(400, "Please enter a phone number with area code.");
-  if (!/^\d{5}$/.test(b.zip)) return fail(400, "Please enter a 5-digit ZIP code.");
-  if (b.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(b.email)) return fail(400, "Please check the email address.");
-  if (!PLANS.includes(b.plan)) return fail(400, "Please choose a service.");
-  if (b.date && (!/^\d{4}-\d\d-\d\d$/.test(b.date) || isNaN(Date.parse(b.date)))) return fail(400, "Please check the date.");
-  if (b.time && !TIMES.includes(b.time)) return fail(400, "Please choose a time of day.");
+  const {b, error} = check(d);
+  if (error) return fail(400, error);
   if (d.consent !== "yes") return fail(400, "Please tick the box so we can contact you.");
   if ((await tooMany(request, env, "booking", 8, 10)).over) return fail(429, "Too many requests. Please wait a few minutes or call us.");
-  const founding = d.founding === "yes" && ["Shield 365", "Total Defense"].includes(b.plan) ? 1 : 0, now = Date.now();
-  const r = await env.DB.prepare("INSERT INTO bookings (created_at, updated_at, name, phone, email, zip, plan, pest, founding, preferred_date, preferred_time, comments) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id")
-    .bind(now, now, b.name, b.phone, b.email, b.zip, b.plan, b.pest, founding, b.date, b.time, b.comments).first();
+  const r = await insert(env, b, "New");
   return json({ok: true, id: r.id}, 201);
+};
+
+// A booking the team types in, for example after a phone call
+const add = async (request, env) => {
+  const d = await body(request), {b, error} = check(d || {});
+  if (error) return fail(400, error);
+  return json({booking: await insert(env, b, STATUSES.includes(d.status) ? d.status : "New")}, 201);
 };
 
 const login = async (request, env) => {
@@ -82,9 +101,9 @@ const list = async (url, env) => {
 };
 
 // Figures for the overview and analytics pages. The browser groups the times by its own days.
-const stats = async env => {
-  const since = Date.now() - 31 * 864e5, top = c => env.DB.prepare(`SELECT ${c} k, COUNT(*) n FROM bookings GROUP BY ${c} ORDER BY n DESC, k LIMIT 10`);
-  const r = await env.DB.batch([env.DB.prepare("SELECT created_at t FROM bookings WHERE created_at > ? ORDER BY id DESC LIMIT 5000").bind(since), top("plan"), top("pest"), top("zip"), top("status")]);
+const stats = async (url, env) => {
+  const from = Math.max(+url.searchParams.get("from") || 0, Date.now() - 100 * 864e5), top = c => env.DB.prepare(`SELECT ${c} k, COUNT(*) n FROM bookings WHERE created_at >= ? GROUP BY ${c} ORDER BY n DESC, k LIMIT 10`).bind(from);
+  const r = await env.DB.batch([env.DB.prepare("SELECT created_at t FROM bookings WHERE created_at >= ? ORDER BY id DESC LIMIT 5000").bind(from), top("plan"), top("pest"), top("zip"), top("status")]);
   return json({recent: r[0].results.map(x => x.t), plan: r[1].results, pest: r[2].results, zip: r[3].results, status: r[4].results});
 };
 
@@ -115,6 +134,13 @@ const change = async (request, env, id) => {
   const d = await body(request), set = [], args = [];
   if (d && STATUSES.includes(d.status)) { set.push("status = ?"); args.push(d.status); }
   if (d && typeof d.notes === "string") { set.push("notes = ?"); args.push(d.notes.slice(0, 5000)); }
+  if (d && ["name", "phone", "email", "zip", "plan", "pest", "date", "time", "comments", "founding"].some(k => k in d)) {
+    const was = await env.DB.prepare("SELECT * FROM bookings WHERE id = ?").bind(id).first();
+    if (!was) return fail(404, "That booking no longer exists.");
+    const {b, error} = check({...was, date: was.preferred_date, time: was.preferred_time, founding: was.founding ? "yes" : "", ...d});
+    if (error) return fail(400, error);
+    for (const [col, v] of [["name", b.name], ["phone", b.phone], ["email", b.email], ["zip", b.zip], ["plan", b.plan], ["pest", b.pest], ["founding", b.founding], ["preferred_date", b.date], ["preferred_time", b.time], ["comments", b.comments]]) { set.push(col + " = ?"); args.push(v); }
+  }
   if (!set.length) return fail(400, "Nothing to save.");
   const r = await env.DB.prepare(`UPDATE bookings SET ${set.join(", ")}, updated_at = ? WHERE id = ? RETURNING *`).bind(...args, Date.now(), id).first();
   return r ? json({booking: r}) : fail(404, "That booking no longer exists.");
@@ -129,7 +155,8 @@ const route = async (request, env, url) => {
   if (path === "/api/logout" && method === "POST") return json({ok: true}, 200, cookie("", 0));
   if (!await loggedIn(request, env.DASHBOARD_PASSWORD)) return fail(401, "Please log in.");
   if (path === "/api/bookings" && method === "GET") return list(url, env);
-  if (path === "/api/stats" && method === "GET") return stats(env);
+  if (path === "/api/bookings/new" && method === "POST") return add(request, env);
+  if (path === "/api/stats" && method === "GET") return stats(url, env);
   if (path === "/api/calendar" && method === "GET") return calendar(url, env);
   if (path === "/api/customers" && method === "GET") return customers(url, env);
   if (path === "/api/bookings.csv" && method === "GET") return csv(env);

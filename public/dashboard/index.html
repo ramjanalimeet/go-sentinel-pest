@@ -13,7 +13,7 @@
   <img src="/assets/logo.png" alt="Sentinel Pest Control" width="389" height="104">
   <h1>Bookings dashboard</h1>
   <label for="pw">Password</label>
-  <input id="pw" type="password" autocomplete="current-password" required>
+  <span class="pw"><input id="pw" type="password" autocomplete="current-password" required><button type="button" id="eye" aria-pressed="false">Show</button></span>
   <button class="btn">Log in</button>
   <p id="lmsg" role="alert"></p>
 </form></main>
@@ -25,14 +25,14 @@
     <div class="foot"><a href="/api/bookings.csv" download><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></svg><span>Download bookings</span></a><a href="/" target="_blank"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg><span>View website</span></a><button type="button" id="out"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></svg><span>Sign out</span></button></div>
   </aside>
   <main>
-    <div class="head"><h1 id="title" tabindex="-1">Overview</h1><p id="sub"></p></div>
+    <div class="head"><div><h1 id="title" tabindex="-1">Overview</h1><p id="sub"></p></div><button type="button" class="btn" id="add"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /> <path d="M12 5v14" /></svg>Add booking</button></div>
     <p id="msg" role="status"></p>
 
     <section data-view="overview" hidden>
       <div class="tiles" id="tiles"></div>
       <div class="cols">
         <div class="card"><div class="chead"><h2>Latest requests</h2><a href="#bookings">View all</a></div><div id="latest"></div></div>
-        <div class="card"><div class="chead"><h2>Preferred dates ahead</h2><a href="#calendar">Calendar</a></div><div id="ahead"></div></div>
+        <div class="card"><div class="chead"><h2>Coming up</h2><a href="#calendar">Calendar</a></div><div id="ahead"></div></div>
       </div>
     </section>
 
@@ -44,7 +44,7 @@
 
     <section data-view="calendar" hidden>
       <div class="card"><div class="chead"><h2 id="month"></h2><div class="step"><button type="button" id="prev" aria-label="Previous month"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button><button type="button" id="today">Today</button><button type="button" id="next" aria-label="Next month"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button></div></div><div class="cal" id="cal"></div></div>
-      <p class="hint">These are the dates customers asked for. Set a booking to Scheduled once you've confirmed the visit.</p>
+      <ul class="key"><li><i class="New"></i>New</li><li><i class="Contacted"></i>Contacted</li><li><i class="Scheduled"></i>Scheduled</li><li><i class="Completed"></i>Completed</li><li><i class="Cancelled"></i>Cancelled</li></ul><p class="hint">New requests show on the date the customer asked for. Open one to set the visit date. Press + on a day to add a booking.</p>
     </section>
 
     <section data-view="customers" hidden>
@@ -53,8 +53,8 @@
     </section>
 
     <section data-view="analytics" hidden>
-      <div class="card"><div class="chead"><h2>Requests per day, last 30 days</h2><p id="sum30"></p></div><div class="days" id="days"></div></div>
-      <div class="cols three"><div class="card"><div class="chead"><h2>Services chosen</h2></div><div id="by-plan"></div></div><div class="card"><div class="chead"><h2>Pests reported</h2></div><div id="by-pest"></div></div><div class="card"><div class="chead"><h2>ZIP codes</h2></div><div id="by-zip"></div></div></div>
+      <div class="card"><div class="chead"><div><h2>Requests per day</h2><p id="sum30"></p></div><div class="step" id="range" role="group" aria-label="Period"><button type="button" data-n="7">7 days</button><button type="button" data-n="30" aria-pressed="true">30 days</button><button type="button" data-n="90">90 days</button></div></div><div class="days" id="days"></div></div>
+      <div class="cols four"><div class="card"><div class="chead"><h2>Where they stand</h2></div><div id="by-status"></div></div><div class="card"><div class="chead"><h2>Services chosen</h2></div><div id="by-plan"></div></div><div class="card"><div class="chead"><h2>Pests reported</h2></div><div id="by-pest"></div></div><div class="card"><div class="chead"><h2>ZIP codes</h2></div><div id="by-zip"></div></div></div>
     </section>
   </main>
 </div>
@@ -65,11 +65,25 @@
   <h2 id="d-name"></h2>
   <div class="acts"><a class="btn" id="d-call">Call</a><a class="btn ghost" id="d-text">Text</a><a class="btn ghost" id="d-mail">Email</a></div>
   <h3>Status</h3><div class="sts" id="d-sts" role="group" aria-label="Status"></div>
+  <div class="visit"><label>Visit date<input type="date" id="d-date"></label><label>Time<select id="d-time"><option>Any time</option><option>Morning</option><option>Afternoon</option></select></label></div><p id="d-msg" role="status"></p>
   <dl id="d-info"></dl>
   <label for="d-notes">Team notes</label><textarea id="d-notes" rows="4" maxlength="5000" placeholder="Only your team sees this"></textarea>
-  <div class="save"><button type="button" class="btn" id="d-save">Save notes</button><p id="d-msg" role="status"></p></div>
+  <div class="save"><button type="button" class="btn" id="d-save">Save notes</button><button type="button" class="btn ghost" id="d-edit">Edit details</button></div>
   <button type="button" class="del" id="d-del">Delete this booking</button>
 </div></dialog>
+<dialog id="f" aria-labelledby="f-t"><form class="panel" id="fform">
+  <div class="ptop"><h2 id="f-t">Add a booking</h2><button type="button" class="x" id="f-x" aria-label="Close"></button></div>
+  <label>Full name<input name="name" maxlength="200" autocomplete="off" required></label>
+  <div class="pairs"><label>Phone number<input name="phone" type="tel" pattern="[0-9+\(\)\-. ]{10,}" title="Phone number with area code" autocomplete="off" required></label><label>ZIP code<input name="zip" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" title="5-digit ZIP code" autocomplete="off" required></label></div>
+  <label>Email <small>(optional)</small><input name="email" type="email" maxlength="200" autocomplete="off"></label>
+  <div class="pairs"><label>Service<select name="plan"><option>Not sure</option><option>Essentials</option><option>Shield 365</option><option>Total Defense</option><option>Yard Defense</option><option>Strike Response</option><option>Commercial Shield</option><option>Commercial Strike</option><option>Outdoor Defense</option></select></label><label>Pest<select name="pest"><option>Not sure</option><option>Mice</option><option>Ants</option><option>Spiders</option><option>Silverfish</option><option>Crickets</option><option>Centipedes</option><option>Wasps</option><option>Mosquitoes or ticks</option><option>Something else</option></select></label>
+  <label>Visit date <small>(optional)</small><input name="date" type="date"></label><label>Time<select name="time"><option>Any time</option><option>Morning</option><option>Afternoon</option></select></label></div>
+  <label id="f-st">Status<select name="status"><option>New</option><option>Contacted</option><option>Scheduled</option><option>Completed</option><option>Cancelled</option></select></label>
+  <label>Message <small>(optional)</small><textarea name="comments" rows="3" maxlength="2000"></textarea></label>
+  <label class="tick"><input type="checkbox" name="founding" value="yes">Founding Member offer (Shield 365 and Total Defense only)</label>
+  <p id="f-msg" role="status"></p><button class="btn" id="f-save">Save booking</button>
+</form></dialog>
+<div id="toast" role="status"></div>
 <script src="/dashboard/dashboard.js"></script>
 </body>
 </html>

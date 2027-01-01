@@ -29,7 +29,7 @@ if (menu) {
 
 // The phone bar steps aside while the same buttons, or the form, are on screen
 const near = new Set(), watch = new IntersectionObserver(xs => { xs.forEach(x => x.isIntersecting ? near.add(x.target) : near.delete(x.target)); document.querySelector(".bar").classList.toggle("off", near.size > 0); });
-all(".hero .row, .phero .row, .last .row, #quote").forEach(x => watch.observe(x));
+all(".hero .row, .phero .row, .fcta .row, #quote").forEach(x => watch.observe(x));
 
 // Menu panels: Escape closes, and so does choosing something
 all(".drop").forEach(d => {
@@ -151,6 +151,18 @@ if (book?.showModal) {
 
 // Tidy the phone number once it's typed
 all('input[name="phone"]').forEach(i => i.addEventListener("change", () => { const d = i.value.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, ""); if (d.length === 10) i.value = `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`; }));
+
+// Search on the questions page
+if ($("fq")) {
+  const qs = [...all(".group details")].map(d => ({d, t: d.textContent.toLowerCase(), was: d.open}));
+  $("find").hidden = false;
+  $("fq").oninput = () => {
+    const words = $("fq").value.toLowerCase().split(/\s+/).filter(Boolean); let n = 0;
+    for (const x of qs) { const hit = words.every(w => x.t.includes(w)); x.d.hidden = !hit; x.d.open = words.length ? hit : x.was; if (hit) n++; }
+    all(".group").forEach(g => { g.hidden = !g.querySelector("details:not([hidden])"); });
+    $("fq-n").textContent = !words.length ? "" : n ? n + (n === 1 ? " answer" : " answers") : "No answers match. Call us at " + S.phone + " and we'll help.";
+  };
+}
 
 const form = $("quote");
 if (form) {
