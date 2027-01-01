@@ -58,7 +58,7 @@ const plans = `<div class="swap" role="group" aria-label="Prices to show" hidden
 <p class="small">Free return visits begin 30 days after service. Rat infestations and sealing entry points are quoted separately. Larger yards and additional treatments are billed separately. The Founding Member Discount is for the first 150 qualifying customers on Shield 365 or Total Defense, for 12 months.</p>`;
 const faqList = a => `<div class="qa">${a.map(([q, t], i) => `<details${i ? "" : " open"}><summary>${q}</summary><p>${t}</p></details>`).join("")}</div>`;
 const faqSide = (h, a) => `<section class="band faq"><div><h2>${h}</h2><p class="lead">Can't find your answer? Call us and ask.</p><div class="row">${call("ghost")}</div><p><a class="more" href="/faq/">See all questions</a></p></div>${faqList(a)}</section>`;
-const svcCards = (skip = "") => `<ul class="svc">${SERVICES.filter(s => s.slug !== skip).map(s => `<li><a href="/services/${s.slug}/">${pic(s.slug, PHOTO[s.slug], 1000, 800)}<span class="tag">${s.tag}</span><span class="txt"><strong>${s.name}</strong><span>${s.short}</span></span></a></li>`).join("")}</ul>`;
+const svcCards = (skip = "") => `<ul class="svc">${SERVICES.filter(s => s.slug !== skip).map(s => `<li><a href="/services/${s.slug}/">${pic(s.slug, PHOTO[s.slug], 1000, 800)}<span class="tag">${s.tag.startsWith("Quoted") ? "By quote" : s.tag}</span><span class="txt"><strong>${s.name}</strong><span>${s.short}</span></span></a></li>`).join("")}</ul>`;
 const pestCards = list => `<ul class="pests">${list.map(p => `<li><a href="/pests/${p.slug}/">${pic(p.slug, PHOTO[p.slug], 1000, 700)}<strong>${p.title || p.id}</strong><span>${p.sum}</span></a></li>`).join("")}</ul>`;
 const areaChips = `<ul class="chips">${li(AREAS)}</ul>`;
 const visit = `<section class="band soft">${head("What happens at your free inspection", "No fee, and nothing you have to buy.", btn(ask(), "Get my free inspection"))}
@@ -160,9 +160,9 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hr
 <header class="site"><div>
   ${logo("logo")}
   <nav aria-label="Main">${NAV.map(([t, u, m]) => m ? `<div class="drop"><a href="${u}"${cur(u, path)}>${t}</a>${MEGA[m]}</div>` : `<a href="${u}"${cur(u, path)}>${t}</a>`).join("")}</nav>
-  <a class="phone" href="${TELHREF}" aria-label="Call ${TEL}">${ic("phone")}<span>${TEL}</span></a>
+  <div class="acts"><a class="phone" href="${TELHREF}" aria-label="Call ${TEL}">${ic("phone")}<span>${TEL}</span></a>
   <a class="btn" href="${ask()}">Free inspection</a>
-  <details class="menu"><summary aria-label="Menu"></summary><nav aria-label="Mobile"><a href="/">Home</a>${NAV.map(([t, u, m, sub]) => sub ? `<details><summary>${t}</summary><a href="${u}">All ${t.toLowerCase()}</a>${sub.map(([a, b]) => `<a href="${b}">${a}</a>`).join("")}</details>` : `<a href="${u}">${t}</a>`).join("")}<a data-portal hidden>Customer portal</a></nav></details>
+  <details class="menu"><summary aria-label="Menu"></summary><nav aria-label="Mobile"><a href="/">Home</a>${NAV.map(([t, u, m, sub]) => sub ? `<details><summary>${t}</summary><a href="${u}">All ${t.toLowerCase()}</a>${sub.map(([a, b]) => `<a href="${b}">${a}</a>`).join("")}</details>` : `<a href="${u}">${t}</a>`).join("")}<a data-portal hidden>Customer portal</a><div class="mcta">${btn(ask(), "Get my free inspection")}${call("ghost")}</div></nav></details></div>
 </div></header>
 
 <main id="main">
@@ -195,12 +195,13 @@ const facts = a => `<ul class="facts">${a.map(([i, b, t]) => `<li>${ic(i)}<span>
 
 add({path: "/", hero: true, title: "Sentinel Pest Control | Northern Virginia", desc: `Pest control for homes and businesses in Northern Virginia. Free inspections, plans from $45 a month, VA license #17232. Call ${TEL}.`, body: `<section class="hero"><div class="band">
   <div class="pitch">
+    <p class="badge">${ic("shield-check")}Locally owned, VA license #17232</p>
     <h1>Pest control for <em>Northern Virginia</em> homes and businesses</h1>
     <p class="lead">Start with a free inspection. We find the problem, explain your options and give you an estimate with no obligation.</p>
     <div class="row">${btn(ask(), "Get my free inspection")}${call("line")}</div>
-    <p class="proof"><span>$0 inspection fee</span><span>Locally owned</span><span>VA license #17232</span></p>
+    <p class="proof"><span>$0 inspection fee</span><span>Plans from $45 a month</span><span>One-time visits available</span></p>
   </div>
-  <button type="button" id="play" aria-haspopup="dialog"><img src="/assets/img/film.webp" alt="" width="1280" height="720" fetchpriority="high"><i></i><span>See how we work<small>1 min video</small></span></button>
+  <div class="film"><button type="button" id="play"><img src="/assets/img/film.webp" alt="" width="1280" height="720" fetchpriority="high"><i></i><span>See how we work<small>1 min video</small></span></button><video id="video" hidden aria-label="One-minute video: how Sentinel Pest Control works" controls preload="none" playsinline poster="/assets/img/film.webp" width="1920" height="1080"><source src="/assets/how-it-works.mp4" type="video/mp4"><track kind="captions" src="/assets/how-it-works.vtt" srclang="en" label="English"></video></div>
 </div></section>
 <section class="saw band" aria-labelledby="saw-h"><div><h2 id="saw-h">What did you see?</h2><ul>${PESTS.map(p => `<li><a href="${ask({pest: p.id})}">${thumb(p.slug)}<span>${p.slug === "mosquitoes-and-ticks" ? "Mosquitoes" : p.id}</span></a></li>`).join("")}<li><a href="${ask()}"><i>?</i><span>Not sure</span></a></li></ul></div></section>
 <section class="band tight">${facts([["shield-check", "Free return visits", "on Shield 365 and Total Defense"], ["badge-dollar-sign", "3-year price lock", "for Founding Members"], ["circle-check", "Licensed", "VA Pesticide Business #17232"], ["clipboard-list", "No agreement", "needed for one-time visits"]])}</section>
@@ -212,8 +213,7 @@ ${founding}
 <section class="reviews band" id="reviews" hidden><h2>What customers say</h2><div id="rev"></div></section>
 ${areas}
 ${faqSide("Questions people ask first", faqs(0, 3, 4, 5))}
-${last}
-<dialog id="film" aria-label="Video: how Sentinel Pest Control works"><button type="button" class="x" aria-label="Close video"></button><video id="video" controls preload="none" playsinline poster="/assets/visit.jpg" width="1920" height="1080"><source src="/assets/how-it-works.mp4" type="video/mp4"><track kind="captions" src="/assets/how-it-works.vtt" srclang="en" label="English"></video></dialog>`});
+${last}`});
 
 inner("/services/", "Pest control services | Sentinel Pest Control", "Home plans, one-time treatments, mosquito and tick control, and commercial pest control across Northern Virginia.", [["Services"]],
   top([["Services"]], "Pest control services <em>in Northern Virginia</em>", "Ongoing plans, single visits, yard treatments and commercial service. Each one starts with a free inspection.", ctas, "home-pest-control") +
@@ -223,7 +223,7 @@ inner("/services/", "Pest control services | Sentinel Pest Control", "Home plans
 function compare() {
   const rows = [["Monthly price", "$45", "$55", "$99"], ["Initial fee", "$179", "$229", "$279"], ["Home visits a year", "3", "4", "4"], ["Ants, spiders, crickets, centipedes, silverfish", 1, 1, 1], ["Paper wasp nest removal", 1, 1, 1], ["Rodent control", 0, 1, 1], ["Yellow jacket control", 0, 1, 1], ["Free return visits", 0, 1, 1], ["Mosquito or tick treatments", 0, 0, "7 a year"]];
   const c = v => v === 1 ? '<span class="y">Included</span>' : v === 0 ? '<span class="n">Not included</span>' : v;
-  return `<div class="tbl"><table><thead><tr><th scope="col">What you get</th>${ALL3.map(n => `<th scope="col">${n}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr><th scope="row">${r[0]}</th>${r.slice(1).map((v, i) => `<td data-l="${ALL3[i]}">${c(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  return `<div class="tbl cmp"><table><thead><tr><th scope="col">What you get</th>${ALL3.map(n => `<th scope="col">${n}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr><th scope="row">${r[0]}</th>${r.slice(1).map((v, i) => `<td data-l="${ALL3[i]}">${c(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
 const three = a => `<ul class="three">${a.map(([h, t, l, p]) => `<li><h3>${h}</h3><p>${t}</p>${l ? `<a class="more" href="${ask({plan: p})}">${l}</a>` : ""}</li>`).join("")}</ul>`;
 const two = (a, b) => `<section class="band duo"><div class="box dark"><h2>What's included</h2><ul class="yes">${li(a)}</ul></div><div class="box"><h2>Good to know</h2><ul class="dot">${li(b)}</ul></div></section>`;

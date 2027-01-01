@@ -9,13 +9,27 @@ if (S.reviews?.length && $("reviews")) {
   for (const r of S.reviews) { const q = el("blockquote", r.text); q.append(el("cite", [r.name, r.source].filter(Boolean).join(", "))); $("rev").append(q); }
 }
 
+// The hero video plays right where its picture is, and the picture comes back at the end
 if ($("play")) {
-  const box = $("film"), v = $("video");
-  $("play").onclick = () => { box.showModal(); v.play().catch(() => {}); };
-  box.onclose = () => v.pause();
-  box.onclick = e => { if (e.target === box) box.close(); };
-  box.querySelector(".x").onclick = () => box.close();
+  const v = $("video"), b = $("play"), swap = on => { v.hidden = !on; b.hidden = on; };
+  b.onclick = () => { swap(true); v.focus({preventScroll: true}); v.play().catch(() => {}); };
+  v.onended = () => { const full = document.fullscreenElement === v; if (full) document.exitFullscreen(); swap(false); v.currentTime = 0; };
 }
+
+// Phone menu: closes with Escape, a tap outside, or after choosing something
+const menu = document.querySelector(".menu");
+if (menu) {
+  menu.addEventListener("toggle", () => document.documentElement.classList.toggle("menu-on", menu.open));
+  document.addEventListener("click", e => { if (menu.open && (!menu.contains(e.target) || e.target.closest(".menu nav a"))) menu.open = false; });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && menu.open) { menu.open = false; menu.querySelector("summary").focus(); } });
+  matchMedia("(min-width:1061px)").addEventListener("change", () => { menu.open = false; });
+  const subs = menu.querySelectorAll("nav details");
+  subs.forEach(d => d.addEventListener("toggle", () => { if (d.open) subs.forEach(o => { if (o !== d) o.open = false; }); }));
+}
+
+// The phone bar steps aside while the same buttons, or the form, are on screen
+const near = new Set(), watch = new IntersectionObserver(xs => { xs.forEach(x => x.isIntersecting ? near.add(x.target) : near.delete(x.target)); document.querySelector(".bar").classList.toggle("off", near.size > 0); });
+all(".hero .row, .phero .row, .last .row, #quote").forEach(x => watch.observe(x));
 
 // Menu panels: Escape closes, and so does choosing something
 all(".drop").forEach(d => {
@@ -150,7 +164,5 @@ if (form) {
     catch (err) { st.textContent = sorry(err); }
     btn.disabled = false;
   };
-  // Hide the mobile bar while the form is on screen
-  new IntersectionObserver(([x]) => document.querySelector(".bar").classList.toggle("off", x.isIntersecting)).observe(form);
 }
 }
