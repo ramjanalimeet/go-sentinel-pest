@@ -10,6 +10,12 @@ if (S.reviews?.length && $("reviews")) {
   for (const r of S.reviews) { const q = el("blockquote", r.text); q.append(el("cite", [r.name, r.source].filter(Boolean).join(", "))); $("rev").append(q); }
 }
 
+if ($("play")) {
+  const v = $("video");
+  $("play").onclick = () => { $("play").hidden = true; v.controls = true; v.play().catch(() => {}); v.focus(); };
+  v.onended = () => { v.controls = false; v.load(); $("play").hidden = false; };
+}
+
 const form = $("quote");
 if (form) {
   const has = (id, v) => [...$(id).options].some(o => o.value === v);
@@ -29,7 +35,7 @@ if (form) {
   fill(new URLSearchParams(location.search));
   $("plan").onchange = founding;
   // On a page that already has the form, use it instead of opening another page
-  all('main a[href^="/free-inspection/"], header .btn, .bar .btn[href^="/"]').forEach(a => a.addEventListener("click", e => {
+  all('main a[href^="/free-inspection/"], main a[href="#quote"], header .btn, .bar .btn[href^="/"]').forEach(a => a.addEventListener("click", e => {
     if (e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault();
     fill(new URL(a.href).searchParams);

@@ -151,9 +151,12 @@ add({path: "/", hero: true, title: "Sentinel Pest Control | Northern Virginia", 
     <h1>Pest control for <em>Northern Virginia</em> homes and businesses</h1>
     <p class="lead">Start with a free inspection. We find the problem, explain your options and give you an estimate with no obligation.</p>
     <ul class="ticks"><li>$0 inspection fee</li><li>Plans from $45 a month</li><li>One-time visits available</li><li>4 counties, plus Manassas</li></ul>
-    <div class="row">${call("call")}<a class="btn big line" data-book hidden>Schedule online</a></div>
+    <div class="row">${btn("#quote", "Get my free inspection")}${call("line")}</div>
   </div>
-  ${form()}
+  <div class="film" id="film">
+    <video id="video" preload="none" playsinline poster="/assets/visit.jpg" width="1920" height="1080" aria-label="One-minute video: how Sentinel Pest Control works"><source src="/assets/how-it-works.mp4" type="video/mp4"><track kind="captions" src="/assets/how-it-works.vtt" srclang="en" label="English"></video>
+    <button type="button" id="play"><i></i><span>See how we work<small>1 minute, with sound</small></span></button>
+  </div>
 </section>
 <section class="band trust" aria-label="Why Sentinel">
   <img src="/assets/truck.jpg" alt="White Sentinel Pest Control service truck parked outside a brick house at dusk" width="1254" height="448" loading="lazy">
@@ -167,7 +170,7 @@ ${visit}
 <section class="reviews band" id="reviews" hidden><h2>What customers say</h2><div id="rev"></div></section>
 ${areas}
 <section class="band faq">${eye("Questions and answers")}<h2>Questions people ask first</h2>${faqList(faqs(0, 3, 4, 5))}<p class="center"><a class="more" href="/faq/">See all questions</a></p></section>
-${last}`});
+<section class="band ask"><div><h2>Saw something? <em>Let us take a look.</em></h2><p class="lead">Your inspection is free, with no purchase required. Send the form, or call us.</p><div class="row">${call("light")}<a class="btn big line" data-book hidden>Schedule online</a></div></div>${form()}</section>`});
 
 inner("/services/", "Pest control services | Sentinel Pest Control", "Home plans, one-time treatments, mosquito and tick control, and commercial pest control across Northern Virginia.", [["Services"]],
   top([["Services"]], "Pest control services <em>in Northern Virginia</em>", "Ongoing plans, single visits, yard treatments and commercial service. Each one starts with a free inspection.", ctas) +

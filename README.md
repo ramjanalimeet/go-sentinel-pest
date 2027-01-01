@@ -9,3 +9,5 @@ Static site. The pages are generated: edit `build.mjs`, run `node build.mjs`, an
 
 
 Before launch, set `formEndpoint` in `config.js`. Until then the form opens a ready-written email instead of sending. If this site replaces the current one, also set direct `bookingUrl` and `portalUrl` links.
+
+The home page video is made from `video/`: `voice.py` records the narration and writes `timing.json`, `video.html` holds the scenes, and `node render.js voice.wav out.mp4` renders it. `worker.js` only serves the video in parts, which Safari needs.
